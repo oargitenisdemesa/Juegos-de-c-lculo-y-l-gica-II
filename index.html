@@ -52,6 +52,12 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .letters input:focus-visible{border-color:var(--accent)}
 .letters input.ok{border-color:var(--ok);color:var(--ok)}
 .letters input.bad{border-color:var(--bad);color:var(--bad)}
+#aparcar{--road:#3a4352;--grid:#4a5466}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #aparcar{--road:#0a0f15;--grid:#1d2836}}
+:root[data-theme="dark"] #aparcar{--road:#0a0f15;--grid:#1d2836}
+#aparcar .muted{color:var(--muted)}#aparcar button,
+#aparcar select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}#aparcar button:disabled{opacity:.45;cursor:default}#aparcar button.primary,
+#aparcar button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}#aparcar :focus-visible{outline:3px solid var(--accent);outline-offset:2px}#aparcar .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}#aparcar .bar{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:12px 0 8px}#aparcar .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}#aparcar .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;justify-content:center}#aparcar .board-wrap{display:flex;justify-content:center}#aparcar #board{position:relative;background:var(--grid);border:4px solid var(--road);border-radius:10px;touch-action:none;user-select:none;width:100%;max-width:420px;aspect-ratio:1/1}#aparcar #exit{position:absolute;background:transparent;border:0;pointer-events:none;border-radius:0 6px 6px 0}#aparcar .car{position:absolute;border-radius:8px;cursor:grab;transition:left .12s,top .12s;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}#aparcar .car.h{flex-direction:row}#aparcar .car.v{flex-direction:column}#aparcar .car.sel{outline:3px solid #ffd60a;outline-offset:1px}#aparcar .car.target{background:#dc2626}#aparcar .car.c0{background:#2563eb}#aparcar .car.c1{background:#16a34a}#aparcar .car.c2{background:#f59e0b}#aparcar .car.c3{background:#7c3aed}#aparcar .car.c4{background:#0891b2}#aparcar .car.c5{background:#db2777}#aparcar .car.c6{background:#65a30d}#aparcar .car.c7{background:#ea580c}#aparcar .car .win{width:70%;height:22%;background:rgba(255,255,255,.35);border-radius:4px}#aparcar .car.h .win{width:22%;height:70%}#aparcar .msg{min-height:1.5em;margin:10px 0 0;text-align:center}#aparcar .ok{color:var(--ok)}#aparcar .bad{color:var(--bad)}#aparcar .opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#aparcar .opts label{display:flex;gap:6px;align-items:center}#aparcar .end{text-align:left}
 </style>
 
 <header>
@@ -63,6 +69,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="logica" aria-pressed="true">Caballeros y escuderos</button>
   <button data-tab="calculo" aria-pressed="false">Cadena de cálculos</button>
   <button data-tab="letras" aria-pressed="false">Letras y números</button>
+  <button data-tab="aparcar" aria-pressed="false">Aparcar el coche</button>
 </nav>
 
 <section id="logica" class="game">
@@ -117,6 +124,43 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <div id="lp-end" class="card end" hidden></div>
 </section>
 
+<section id="aparcar" class="game" hidden>
+<div class="tabs" role="group" aria-label="Opciones de juego">
+  <button id="btn-new" class="primary">Nueva partida</button>
+  <button id="btn-undo">Deshacer</button>
+  <button id="btn-reset">Reiniciar nivel</button>
+  <button id="btn-hint">Pista</button>
+</div>
+
+<div class="opts">
+  <label>Tamaño:
+    <select id="size">
+      <option value="6">6 × 6 (fácil)</option>
+      <option value="7">7 × 7 (fácil+)</option>
+    </select>
+  </label>
+  <label>Tema:
+    <select id="theme-pick">
+      <option value="rand">Aleatorio</option>
+      <option value="pocos">Pocos coches</option>
+      <option value="atasco">Atasco</option>
+      <option value="camion">Con camión</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="sound-toggle"> Sonido</label>
+</div>
+
+<div class="bar"><span id="prog">Nivel 1 de 10</span><span id="timer">0:00</span></div>
+<div class="board-wrap"><div id="board" role="application" aria-label="Tablero de aparcamiento"></div></div>
+<p id="msg" class="msg" aria-live="polite"></p>
+
+<div class="row">
+  <button id="btn-prev" disabled>Anterior</button>
+  <button id="btn-next" disabled>Siguiente</button>
+</div>
+
+<div id="end" class="card end" hidden></div>
+</section>
 <script>
 const $ = s => document.querySelector(s);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -558,6 +602,401 @@ setInterval(() => {
 lgNew();
 caNew();
 lpNew();
+
+/* ---------- Aparcar el coche (aislado) ---------- */
+(() => {
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const NLEVELS = 10;
+
+/* ---------- Estado ---------- */
+// Cada vehículo: { id, r, c, len, dir: 'h'|'v', target?:bool, color }
+const ST = {
+  level: 0, levels: [], cars: [], history: [], sel: null,
+  moves: 0, t0: null, finished: false, solvedCount: 0, times: [], hints: 0, levelStart: null
+};
+
+/* ---------- Generador de niveles ---------- */
+// Crea un tablero resoluble partiendo del estado resuelto y haciendo movimientos aleatorios inversos.
+function buildLevel(size, theme) {
+  const exitRow = Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const cars = [{ id: 'T', r: exitRow, c: 0, len: 2, dir: 'h', target: true }];
+    const occ = Array.from({ length: size }, () => Array(size).fill(false));
+    occ[exitRow][0] = occ[exitRow][1] = true;
+    const nCars = theme === 'pocos' ? rint(4, 6) : theme === 'atasco' ? rint(10, 13) : rint(7, 10);
+    let placed = 0, tries = 0;
+    const addCar = (len, dir) => {
+      for (let t = 0; t < 200; t++) {
+        const r = dir === 'h' ? rint(0, size - 1) : rint(0, size - len);
+        const c = dir === 'h' ? rint(0, size - len) : rint(0, size - 1);
+        let ok = true;
+        for (let k = 0; k < len && ok; k++) {
+          const rr = dir === 'h' ? r : r + k, cc = dir === 'h' ? c + k : c;
+          if (occ[rr][cc]) ok = false;
+        }
+        if (!ok) continue;
+        for (let k = 0; k < len; k++) {
+          const rr = dir === 'h' ? r : r + k, cc = dir === 'h' ? c + k : c;
+          occ[rr][cc] = true;
+        }
+        cars.push({ id: 'C' + cars.length, r, c, len, dir });
+        return true;
+      }
+      return false;
+    };
+    if (theme === 'camion') addCar(3, rint(0, 1) ? 'h' : 'v');
+    while (placed < nCars && tries < 500) {
+      tries++;
+      const len = Math.random() < 0.75 ? 2 : 3;
+      const dir = Math.random() < 0.5 ? 'h' : 'v';
+      if (addCar(len, dir)) placed++;
+    }
+    // Ajuste: que el coche objetivo esté bloqueado por al menos un vehículo vertical.
+    const solvedBoard = cars.map(c => ({ ...c }));
+    const scrambled = scramble(solvedBoard, size, 120 + rint(0, 80));
+    if (!scrambled) continue;
+    if (isSolved(scrambled)) continue;
+    const sol = solve(scrambled, size, 40000);
+    if (!sol || sol.length < 4) continue;
+    return { size, cars: scrambled, optimal: sol.length, theme: theme || 'rand' };
+  }
+  return null;
+}
+
+// Mezcla aplicando movimientos válidos (desordena el tablero resuelto).
+function scramble(cars, size, steps) {
+  let cur = cars;
+  for (let s = 0; s < steps; s++) {
+    const movs = legalMoves(cur, size);
+    if (!movs.length) break;
+    const m = movs[rint(0, movs.length - 1)];
+    cur = applyMove(cur, m.i, m.d);
+  }
+  return cur;
+}
+
+const occupied = (cars, size) => {
+  const g = Array.from({ length: size }, () => Array(size).fill(null));
+  cars.forEach((c, i) => {
+    for (let k = 0; k < c.len; k++) {
+      const r = c.dir === 'h' ? c.r : c.r + k, cc = c.dir === 'h' ? c.c + k : c.c;
+      g[r][cc] = i;
+    }
+  });
+  return g;
+};
+
+function legalMoves(cars, size) {
+  const g = occupied(cars, size), out = [];
+  cars.forEach((c, i) => {
+    const steps = c.dir === 'h' ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+    for (const [dr, dc] of steps) {
+      let d = 0;
+      while (true) {
+        const nd = d + 1;
+        // Comprueba el nuevo extremo
+        const headR = c.dir === 'h' ? c.r : (dr > 0 ? c.r + c.len - 1 + nd - 1 : c.r - nd);
+        const headC = c.dir === 'h' ? (dc > 0 ? c.c + c.len - 1 + nd - 1 : c.c - nd) : c.c;
+        const rr = c.dir === 'h' ? c.r : (dr > 0 ? c.r + c.len - 1 + nd : c.r - nd);
+        const cc = c.dir === 'h' ? (dc > 0 ? c.c + c.len - 1 + nd : c.c - nd) : c.c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) break;
+        if (g[rr][cc] !== null && g[rr][cc] !== i) break;
+        d = nd;
+        out.push({ i, d: d * (dr + dc) });
+        if (out.length > 100000) return out;
+      }
+    }
+  });
+  return out;
+}
+
+function applyMove(cars, i, delta) {
+  const next = cars.map(c => ({ ...c }));
+  const c = next[i];
+  if (c.dir === 'h') c.c += delta; else c.r += delta;
+  return next;
+}
+
+const isSolved = cars => cars[0].c === 0 && cars[0].r === cars[0].r && cars[0].target
+  ? (cars.find(c => c.target).c >= ST_SIZE_GOAL(cars))
+  : false;
+let ST_SIZE = 6;
+function ST_SIZE_GOAL(cars) { return ST_SIZE - 2; }
+
+// BFS para encontrar la solución mínima (para validar dificultad y pistas).
+function solve(cars, size, limit) {
+  const key = s => s.map(c => `${c.r},${c.c}`).join('|');
+  const start = cars.map(c => ({ ...c }));
+  const q = [{ st: start, path: [] }];
+  const seen = new Set([key(start)]);
+  let head = 0;
+  while (head < q.length && seen.size < limit) {
+    const { st, path } = q[head++];
+    if (st.find(c => c.target).c === size - 2) return path;
+    for (const m of legalMoves(st, size)) {
+      const nxt = applyMove(st, m.i, m.d);
+      const k = key(nxt);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      q.push({ st: nxt, path: [...path, { i: m.i, d: m.d }] });
+    }
+  }
+  return null;
+}
+
+/* ---------- Pintado ---------- */
+function render() {
+  const b = $('#board');
+  const size = ST.size;
+  b.innerHTML = '';
+  b.style.setProperty('--n', size);
+  const cell = 100 / size;
+  ST.cars.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = `car ${c.dir}` + (c.target ? ' target' : ` c${(i % 8)}`) + (ST.sel === i ? ' sel' : '');
+    el.dataset.i = i;
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', c.target ? 'Coche rojo objetivo' : `Vehículo ${i}`);
+    el.style.left = (c.dir === 'h' ? c.c : c.c) * cell + '%';
+    el.style.top = (c.r) * cell + '%';
+    if (c.dir === 'h') {
+      el.style.width = (c.len * cell) + '%';
+      el.style.height = cell + '%';
+    } else {
+      el.style.width = cell + '%';
+      el.style.height = (c.len * cell) + '%';
+    }
+    el.style.padding = '4px';
+    const w = document.createElement('div');
+    w.className = 'win';
+    el.appendChild(w);
+    b.appendChild(el);
+  });
+  // Salida (lado derecho de la fila del coche objetivo)
+  const ex = document.createElement('div');
+  ex.id = 'exit';
+  const t = ST.cars.find(c => c.target);
+  ex.style.left = '100%';
+  ex.style.top = (t.r * cell) + '%';
+  ex.style.width = '0';
+  ex.style.height = cell + '%';
+  ex.style.borderLeft = '0';
+  b.appendChild(ex);
+  $('#prog').textContent = `Nivel ${ST.level + 1} de ${NLEVELS}`;
+  $('#btn-undo').disabled = ST.history.length === 0;
+  $('#btn-prev').disabled = ST.level === 0;
+}
+
+/* ---------- Interacción ---------- */
+function tryMove(i, delta) {
+  const c = ST.cars[i];
+  const next = applyMove(ST.cars, i, delta);
+  const g = occupied(ST.cars, ST.size);
+  const nc = next[i];
+  // Comprobar que el tramo recorrido está libre
+  const dir = Math.sign(delta);
+  for (let s = 1; s <= Math.abs(delta); s++) {
+    const off = dir * s;
+    const cells = [];
+    for (let k = 0; k < c.len; k++) {
+      const r = c.dir === 'h' ? c.r : c.r + k + (c.dir === 'v' ? 0 : 0);
+      const cc = c.dir === 'h' ? c.c + k : c.c;
+      cells.push([r, cc]);
+    }
+    // Celdas nuevas que ocupa tras el paso s
+    const newCells = [];
+    for (let k = 0; k < c.len; k++) {
+      const rr = c.dir === 'h' ? c.r : c.r + k + off;
+      const cc = c.dir === 'h' ? c.c + k + off : c.c;
+      newCells.push([rr, cc]);
+    }
+    for (const [rr, cc] of newCells) {
+      if (rr < 0 || rr >= ST.size || cc < 0 || cc >= ST.size) return false;
+      const occ = g[rr][cc];
+      if (occ !== null && occ !== i) return false;
+    }
+  }
+  ST.history.push(ST.cars.map(x => ({ ...x })));
+  ST.cars = next;
+  ST.moves++;
+  playTick();
+  render();
+  if (isWin()) onWin();
+  return true;
+}
+
+function isWin() {
+  const t = ST.cars.find(c => c.target);
+  return t.c + t.len >= ST.size; // Ha salido por el borde
+}
+
+function onWin() {
+  ST.finished = false;
+  const secs = Math.round((Date.now() - ST.levelStart) / 1000);
+  ST.times.push(secs);
+  ST.solvedCount++;
+  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos (${secs} s)!`;
+  $('#msg').className = 'msg ok';
+  $('#btn-next').disabled = false;
+  if (ST.level + 1 >= NLEVELS) setTimeout(finish, 400);
+}
+
+function bindBoard() {
+  const b = $('#board');
+  let drag = null;
+  b.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.car');
+    if (!el) return;
+    const i = +el.dataset.i;
+    ST.sel = i;
+    const c = ST.cars[i];
+    const rect = b.getBoundingClientRect();
+    const cell = rect.width / ST.size;
+    drag = { i, x: e.clientX, y: e.clientY, cell, acc: 0 };
+    render();
+    el.setPointerCapture && el.setPointerCapture(e.pointerId);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const c = ST.cars[drag.i];
+    const along = c.dir === 'h' ? e.clientX - drag.x : e.clientY - drag.y;
+    const steps = Math.trunc(along / drag.cell);
+    const diff = steps - drag.acc;
+    if (diff !== 0) {
+      const ok = tryMove(drag.i, diff);
+      if (ok) drag.acc = steps;
+    }
+  });
+  const end = () => { drag = null; };
+  b.addEventListener('pointerup', end);
+  b.addEventListener('pointercancel', end);
+  // Teclado
+  b.addEventListener('keydown', e => {
+    if (ST.sel === null) return;
+    const c = ST.cars[ST.sel];
+    const map = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+    const mv = map[e.key];
+    if (!mv) return;
+    e.preventDefault();
+    const d = c.dir === 'h' ? mv[1] : mv[0];
+    if (d) tryMove(ST.sel, d);
+  });
+  b.addEventListener('click', e => {
+    const el = e.target.closest('.car');
+    if (el) { ST.sel = +el.dataset.i; render(); }
+  });
+}
+
+/* ---------- Controles ---------- */
+function undo() {
+  if (!ST.history.length) return;
+  ST.cars = ST.history.pop();
+  ST.moves = Math.max(0, ST.moves - 1);
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  render();
+}
+function resetLevel() {
+  ST.cars = ST.levels[ST.level].cars.map(c => ({ ...c }));
+  ST.history = []; ST.moves = 0; ST.sel = null; ST.levelStart = Date.now();
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  $('#btn-next').disabled = true;
+  render();
+}
+function hint() {
+  const lv = ST.levels[ST.level];
+  const sol = solve(ST.cars, ST.size, 60000);
+  if (!sol || !sol.length) { $('#msg').textContent = 'No hay pista disponible.'; return; }
+  ST.hints++;
+  const m = sol[0];
+  const car = ST.cars[m.i];
+  const dir = car.dir === 'h' ? (m.d > 0 ? 'derecha' : 'izquierda') : (m.d > 0 ? 'abajo' : 'arriba');
+  const n = Math.abs(m.d);
+  $('#msg').textContent = `Pista: mueve el vehículo seleccionado ${n} ${n === 1 ? 'casilla' : 'casillas'} hacia la ${dir}.`;
+  $('#msg').className = 'msg';
+  ST.sel = m.i; render();
+}
+
+function loadLevel(idx) {
+  ST.level = idx;
+  ST.cars = ST.levels[idx].cars.map(c => ({ ...c }));
+  ST.size = ST.levels[idx].size;
+  ST.history = []; ST.moves = 0; ST.sel = null;
+  ST.levelStart = ST.levelStart || Date.now();
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  $('#btn-next').disabled = true;
+  $('#btn-next').textContent = idx + 1 < NLEVELS ? 'Siguiente' : 'Ver resultado';
+  $('#end').hidden = true;
+  render();
+}
+
+function newGame() {
+  const size = +$('#size').value;
+  const theme = $('#theme-pick').value === 'rand' ? ['rand', 'pocos', 'atasco', 'camion'][rint(0, 3)] : $('#theme-pick').value;
+  ST.levels = [];
+  for (let k = 0; k < 200 && ST.levels.length < NLEVELS; k++) {
+    const lv = buildLevel(size, theme);
+    if (lv) ST.levels.push(lv);
+  }
+  while (ST.levels.length < NLEVELS) ST.levels.push(buildLevel(6, 'rand') || ST.levels[0]);
+  ST.solvedCount = 0; ST.times = []; ST.hints = 0; ST.finished = false;
+  ST.t0 = Date.now(); ST.levelStart = Date.now();
+  loadLevel(0);
+}
+
+$('#btn-new').onclick = newGame;
+$('#btn-undo').onclick = undo;
+$('#btn-reset').onclick = resetLevel;
+$('#btn-hint').onclick = hint;
+$('#btn-prev').onclick = () => { if (ST.level > 0) loadLevel(ST.level - 1); };
+$('#btn-next').onclick = () => {
+  if (ST.level + 1 >= NLEVELS) finish();
+  else { ST.levelStart = Date.now(); loadLevel(ST.level + 1); }
+};
+
+function finish() {
+  ST.finished = true;
+  const total = Math.round((Date.now() - ST.t0) / 1000);
+  $('#board').style.display = 'none';
+  $('#btn-next').disabled = true;
+  $('#timer').textContent = fmt(total);
+  $('#prog').textContent = 'Terminado';
+  const avg = ST.times.length ? Math.round(ST.times.reduce((a, b) => a + b, 0) / ST.times.length) : 0;
+  const end = $('#end');
+  end.hidden = false;
+  end.innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p>Has superado ${ST.solvedCount} de ${NLEVELS} niveles en ${fmt(total)}.</p>` +
+    `<p class="muted">Tiempo medio por nivel: ${fmt(avg)}. Pistas usadas: ${ST.hints}.</p>` +
+    `<div class="row"><button id="again" class="primary">Jugar otra vez</button></div>`;
+  $('#again').onclick = () => { $('#board').style.display = ''; newGame(); };
+}
+
+/* ---------- Temporizador y sonido ---------- */
+setInterval(() => {
+  if (ST.t0 && !ST.finished) $('#timer').textContent = fmt(Math.round((Date.now() - ST.t0) / 1000));
+}, 1000);
+
+let audioCtx = null;
+function playTick() {
+  if (!$('#sound-toggle').checked) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 520; g.gain.value = 0.05;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.05);
+  } catch (_) {}
+}
+
+bindBoard();
+newGame();
+
+})();
 </script>
 
 </body></html>
