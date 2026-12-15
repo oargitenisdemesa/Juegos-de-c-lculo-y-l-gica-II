@@ -1,0 +1,563 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lógica y cálculo</title>
+<meta name="claude:search" content="Dos juegos de nivel fácil en español. Caballeros y escuderos: deducir quién dice la verdad a partir de frases, unos 60 minutos. Cadena de cálculos: operaciones con dos huecos que hay que adivinar, números u operadores, unos 60 minutos. Con tiempos y resultados.">
+<style>
+:root{--bg:#f4f6f8;--fg:#14202e;--muted:#5b6b7d;--card:#ffffff;--line:#d5dde6;--accent:#1d5fd0;--ok:#15803d;--bad:#b42318;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d131b;--fg:#e6edf5;--muted:#8fa0b5;--card:#16202c;--line:#2a3747;--accent:#7aa9ff;--ok:#4ade80;--bad:#fb7185;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d131b;--fg:#e6edf5;--muted:#8fa0b5;--card:#16202c;--line:#2a3747;--accent:#7aa9ff;--ok:#4ade80;--bad:#fb7185;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px;max-width:640px;margin-inline:auto}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:1.9rem;letter-spacing:-.01em}
+h2{font-size:1.3rem}
+header p{margin:.4rem 0 0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 8px}
+button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.game{margin-top:12px}
+.rules{color:var(--muted);margin:0 0 14px}
+.bar{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.person{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 8px;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.person.wrong{box-shadow:inset 3px 0 0 var(--bad)}
+.person.right{box-shadow:inset 3px 0 0 var(--ok)}
+.who{min-width:0;flex:1 1 220px}
+.who b{font-family:"Space Grotesk",Inter,sans-serif}
+.who p{margin:.2rem 0 0;color:var(--fg)}
+.toggle{display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.msg{min-height:1.5em;margin:10px 0 0}
+.ok{color:var(--ok)}
+.bad{color:var(--bad)}
+.muted{color:var(--muted)}
+.end{text-align:left}
+.end p{margin:.4rem 0}
+.sum{font-size:1.1rem}
+.calc{text-align:center;padding:24px 16px}
+.expr{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(1.6rem,7vw,2.6rem);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.9}
+.expr .blank{font:inherit;font-size:inherit;width:4.2ch;padding:2px 6px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);text-align:center;min-height:44px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.expr select.blank{width:auto;padding:2px 8px}
+.expr .blank:focus-visible{border-color:var(--accent)}
+.expr .blank.ok{border-color:var(--ok);color:var(--ok)}
+.expr .blank.bad{border-color:var(--bad);color:var(--bad)}
+.expr .blank:disabled{opacity:1}
+.letters{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.letters label{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:1.3rem;display:flex;align-items:center;gap:6px}
+.letters input{font:inherit;font-size:1.4rem;width:3ch;padding:4px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);text-align:center;min-height:44px;font-variant-numeric:tabular-nums}
+.letters input:focus-visible{border-color:var(--accent)}
+.letters input.ok{border-color:var(--ok);color:var(--ok)}
+.letters input.bad{border-color:var(--bad);color:var(--bad)}
+</style>
+
+<header>
+  <h1>Lógica y cálculo</h1>
+  <p>Dos juegos, cada uno en nivel fácil. El tiempo previsto es de unos 60 minutos para una persona con ritmo normal.</p>
+</header>
+
+<nav class="tabs" aria-label="Juegos">
+  <button data-tab="logica" aria-pressed="true">Caballeros y escuderos</button>
+  <button data-tab="calculo" aria-pressed="false">Cadena de cálculos</button>
+  <button data-tab="letras" aria-pressed="false">Letras y números</button>
+</nav>
+
+<section id="logica" class="game">
+  <p class="rules">Cada persona es caballero, que siempre dice la verdad, o escudero, que siempre miente. Lee lo que dice cada una y marca quién es. Hay 8 acertijos.</p>
+  <div class="bar"><span id="lg-prog"></span><span id="lg-time">0:00</span></div>
+  <div class="progress"><i id="lg-bar"></i></div>
+  <div class="card" id="lg-card"></div>
+  <div class="row">
+    <button id="lg-check" class="primary">Comprobar</button>
+    <button id="lg-next" hidden>Siguiente</button>
+  </div>
+  <p id="lg-msg" class="msg" aria-live="polite"></p>
+  <div id="lg-end" class="card end" hidden></div>
+</section>
+
+<section id="calculo" class="game" hidden>
+  <p class="rules">Son 30 operaciones combinadas con dos huecos (☐) cada una. Puede faltar un número o un signo. Adivínalos a partir del resultado, escríbelos y pulsa Responder. Multiplicar y dividir van antes que sumar y restar.</p>
+  <div class="bar"><span id="ca-prog"></span><span id="ca-time">0:00</span></div>
+  <div class="progress"><i id="ca-bar"></i></div>
+  <div class="card calc" id="ca-card">
+    <form id="ca-form">
+      <div class="expr" id="ca-q"></div>
+      <div class="row" style="justify-content:center">
+        <button type="submit" id="ca-sub" class="primary">Responder</button>
+      </div>
+    </form>
+    <p id="ca-fb" class="msg" aria-live="polite"></p>
+    <div class="row" style="justify-content:center">
+      <button id="ca-next" hidden>Siguiente</button>
+    </div>
+  </div>
+  <div id="ca-end" class="card end" hidden></div>
+</section>
+
+<section id="letras" class="game" hidden>
+  <p class="rules">Cada letra representa un dígito distinto del 0 al 9, y ninguna palabra empieza por 0. Averigua el valor de cada letra para que la operación sea correcta. Hay 6 acertijos.</p>
+  <div class="bar"><span id="lp-prog"></span><span id="lp-time">0:00</span></div>
+  <div class="progress"><i id="lp-bar"></i></div>
+  <div class="card calc" id="lp-card">
+    <form id="lp-form">
+      <div class="expr" id="lp-q"></div>
+      <div class="letters" id="lp-in"></div>
+      <div class="row" style="justify-content:center">
+        <button type="submit" id="lp-sub" class="primary">Comprobar</button>
+      </div>
+    </form>
+    <p id="lp-fb" class="msg" aria-live="polite"></p>
+    <div class="row" style="justify-content:center">
+      <button id="lp-next" hidden>Siguiente</button>
+    </div>
+  </div>
+  <div id="lp-end" class="card end" hidden></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* ---------- Pestañas ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('section.game').forEach(s => s.hidden = s.id !== b.dataset.tab);
+});
+
+/* ---------- Caballeros y escuderos ---------- */
+const NAMES = ["Ana", "Bruno", "Clara", "Dimas"], N = 4, NPUZ = 8;
+const COMBOS = [];
+for (let m = 0; m < 16; m++) COMBOS.push([0, 1, 2, 3].map(i => !!((m >> i) & 1)));
+
+const holds = (s, t) => {
+  switch (s.k) {
+    case 'es': return t[s.a];
+    case 'nes': return !t[s.a];
+    case 'mismo': return t[s.a] === t[s.b];
+    case 'dist': return t[s.a] !== t[s.b];
+    case 'almenos': return t[s.a] || t[s.b];
+    case 'si': return !t[s.a] || t[s.b];
+  }
+};
+const say = s => {
+  const A = NAMES[s.a], B = NAMES[s.b];
+  switch (s.k) {
+    case 'es': return `${A} es caballero.`;
+    case 'nes': return `${A} es escudero.`;
+    case 'mismo': return `${A} y ${B} son del mismo tipo.`;
+    case 'dist': return `${A} y ${B} son de tipos distintos.`;
+    case 'almenos': return `Al menos uno de ${A} y ${B} es caballero.`;
+    case 'si': return `Si ${A} es caballero, entonces ${B} es caballero.`;
+  }
+};
+const KINDS = ['es', 'nes', 'mismo', 'dist', 'almenos', 'si'];
+function randStmt() {
+  const k = KINDS[rint(0, 5)], a = rint(0, N - 1), b = (a + rint(1, N - 1)) % N;
+  return { k, a, b };
+}
+// Genera un acertijo con solución única comprobada por fuerza bruta (2^4 combinaciones).
+function genPuzzle() {
+  for (let tries = 0; tries < 20000; tries++) {
+    const t = COMBOS[rint(0, 15)], st = [];
+    for (let i = 0; i < N; i++) {
+      let s = null;
+      for (let g = 0; g < 400; g++) {
+        const c = randStmt();
+        if (holds(c, t) === t[i]) { s = c; break; }
+      }
+      if (!s) break;
+      st.push(s);
+    }
+    if (st.length < N) continue;
+    const sols = COMBOS.filter(c => st.every((s, i) => holds(s, c) === c[i]));
+    if (sols.length === 1) return { st, sol: sols[0] };
+  }
+  return null;
+}
+
+const LG = { puzzles: [], idx: 0, guess: [], t0: null, done: 0, finished: false };
+
+function lgNew() {
+  LG.puzzles = [];
+  for (let k = 0; k < 200 && LG.puzzles.length < NPUZ; k++) { const p = genPuzzle(); if (p) LG.puzzles.push(p); }
+  LG.idx = 0; LG.done = 0; LG.t0 = null; LG.finished = false;
+  $('#lg-end').hidden = true;
+  lgShow();
+}
+
+function lgShow() {
+  if (!LG.t0) LG.t0 = Date.now();
+  const p = LG.puzzles[LG.idx];
+  LG.guess = [null, null, null, null];
+  $('#lg-prog').textContent = `Acertijo ${LG.idx + 1} de ${NPUZ}`;
+  $('#lg-bar').style.width = (LG.idx / NPUZ * 100) + '%';
+  $('#lg-card').hidden = false;
+  $('#lg-check').hidden = false;
+  $('#lg-next').hidden = true;
+  $('#lg-msg').textContent = '';
+  $('#lg-msg').className = 'msg';
+  $('#lg-card').innerHTML = p.st.map((s, i) =>
+    `<div class="person"><div class="who"><b>${NAMES[i]}</b> dice: «${say(s)}»</div>` +
+    `<div class="toggle">` +
+    `<button data-i="${i}" data-v="1" aria-pressed="false">Caballero</button>` +
+    `<button data-i="${i}" data-v="0" aria-pressed="false">Escudero</button></div></div>`
+  ).join('');
+}
+
+$('#lg-card').onclick = e => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  const i = +b.dataset.i;
+  LG.guess[i] = b.dataset.v === '1';
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#lg-msg').textContent = '';
+};
+
+$('#lg-check').onclick = () => {
+  const p = LG.puzzles[LG.idx];
+  if (LG.guess.some(v => v === null)) {
+    $('#lg-msg').textContent = 'Marca a todas las personas antes de comprobar.';
+    $('#lg-msg').className = 'msg bad';
+    return;
+  }
+  let ok = true;
+  [...$('#lg-card').children].forEach((r, i) => {
+    const good = LG.guess[i] === p.sol[i];
+    r.classList.toggle('right', good);
+    r.classList.toggle('wrong', !good);
+    if (!good) ok = false;
+  });
+  if (ok) {
+    LG.done++;
+    $('#lg-msg').textContent = '¡Correcto!';
+    $('#lg-msg').className = 'msg ok';
+    $('#lg-check').hidden = true;
+    $('#lg-next').hidden = false;
+    $('#lg-next').textContent = LG.idx + 1 < NPUZ ? 'Siguiente' : 'Ver resultado';
+  } else {
+    $('#lg-msg').textContent = 'Hay respuestas incorrectas. Revisa las marcadas en rojo.';
+    $('#lg-msg').className = 'msg bad';
+  }
+};
+
+$('#lg-next').onclick = () => {
+  LG.idx++;
+  if (LG.idx >= NPUZ) lgEnd(); else lgShow();
+};
+
+function lgEnd() {
+  LG.finished = true;
+  const total = Math.round((Date.now() - LG.t0) / 1000);
+  $('#lg-card').hidden = true;
+  $('#lg-check').hidden = true;
+  $('#lg-next').hidden = true;
+  $('#lg-msg').textContent = '';
+  $('#lg-prog').textContent = 'Terminado';
+  $('#lg-bar').style.width = '100%';
+  $('#lg-time').textContent = fmt(total);
+  $('#lg-end').hidden = false;
+  $('#lg-end').innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p class="sum">Has resuelto ${LG.done} de ${NPUZ} acertijos en ${fmt(total)}.</p>` +
+    `<p class="muted">Tiempo medio por acertijo: ${fmt(Math.round(total / NPUZ))}.</p>` +
+    `<div class="row"><button id="lg-again" class="primary">Jugar otra vez</button></div>`;
+}
+
+$('#lg-end').onclick = e => { if (e.target.id === 'lg-again') lgNew(); };
+
+/* ---------- Cadena de cálculos con huecos ---------- */
+// Operaciones de tokens: [n0, op1, n1, op2, n2]. Los huecos pueden ser números (posiciones pares) u operadores (impares).
+const NCALC = 30;
+const OPS = ['+', '−', '×', '÷'];
+const NUMS = Array.from({ length: 99 }, (_, i) => i + 1);
+const CA = { items: [], idx: 0, ok: 0, t0: null, tItem: 0, finished: false };
+
+function apply(a, op, b) {
+  switch (op) {
+    case '+': return a + b;
+    case '−': return a - b;
+    case '×': return a * b;
+    case '÷': return (b !== 0 && a % b === 0) ? a / b : NaN;
+  }
+}
+// Evalúa respetando prioridad: primero × y ÷, luego + y −.
+function evalTok(t) {
+  const vals = [t[0]], ops = [];
+  for (let i = 1; i < t.length; i += 2) {
+    const op = t[i], n = t[i + 1];
+    if (op === '×' || op === '÷') {
+      const r = apply(vals.pop(), op, n);
+      if (Number.isNaN(r)) return NaN;
+      vals.push(r);
+    } else {
+      ops.push(op);
+      vals.push(n);
+    }
+  }
+  let res = vals[0];
+  for (let i = 0; i < ops.length; i++) res = apply(res, ops[i], vals[i + 1]);
+  return res;
+}
+// Cuenta cuántas combinaciones de valores para los huecos dan el resultado R (paramos al llegar a 2).
+function countSolutions(t, pos, R) {
+  let count = 0;
+  const cand = pos.map(p => p % 2 === 0 ? NUMS : OPS);
+  const work = t.slice();
+  const rec = k => {
+    if (count > 1) return;
+    if (k === pos.length) { if (evalTok(work) === R) count++; return; }
+    for (const v of cand[k]) { work[pos[k]] = v; rec(k + 1); }
+  };
+  rec(0);
+  return count;
+}
+function calcGen() {
+  for (let tries = 0; tries < 5000; tries++) {
+    const t = [rint(2, 12), OPS[rint(0, 3)], rint(2, 12), OPS[rint(0, 3)], rint(2, 12)];
+    const R = evalTok(t);
+    if (!Number.isInteger(R) || R < 1 || R > 999) continue;
+    const all = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
+    const pos = all.slice(0, 2).sort((a, b) => a - b);
+    if (countSolutions(t, pos, R) !== 1) continue;
+    return { t, pos, R };
+  }
+  return null;
+}
+const tokText = v => v;
+
+function caNew() {
+  CA.items = [];
+  for (let k = 0; k < 2000 && CA.items.length < NCALC; k++) { const it = calcGen(); if (it) CA.items.push(it); }
+  while (CA.items.length < NCALC) CA.items.push({ t: [6, '×', 7, '+', 8], pos: [1, 3], R: 50 });
+  CA.idx = 0; CA.ok = 0; CA.t0 = null; CA.finished = false;
+  $('#ca-end').hidden = true;
+  caShow();
+}
+
+function caShow() {
+  if (!CA.t0) CA.t0 = Date.now();
+  const it = CA.items[CA.idx];
+  $('#ca-prog').textContent = `Operación ${CA.idx + 1} de ${NCALC}`;
+  $('#ca-bar').style.width = (CA.idx / NCALC * 100) + '%';
+  const html = it.t.map((v, i) => {
+    if (!it.pos.includes(i)) return `<span>${tokText(v)}</span>`;
+    if (i % 2 === 0) return `<input class="blank" data-b="${i}" type="number" inputmode="numeric" aria-label="Número oculto" autocomplete="off">`;
+    return `<select class="blank" data-b="${i}" aria-label="Signo oculto"><option value="">?</option>` +
+      OPS.map(o => `<option value="${o}">${o}</option>`).join('') + `</select>`;
+  }).join(' ');
+  $('#ca-q').innerHTML = html + ` <span>= ${it.R}</span>`;
+  $('#ca-sub').hidden = false;
+  $('#ca-next').hidden = true;
+  $('#ca-fb').textContent = '';
+  $('#ca-fb').className = 'msg';
+  $('#ca-card').hidden = false;
+  CA.tItem = Date.now();
+  const first = $('#ca-q .blank');
+  if (first) first.focus();
+}
+
+function caFull(it) {
+  return it.t.join(' ') + ` = ${it.R}`;
+}
+
+$('#ca-form').onsubmit = e => {
+  e.preventDefault();
+  const it = CA.items[CA.idx];
+  const blanks = [...document.querySelectorAll('#ca-q .blank')];
+  const vals = blanks.map(b => b.value.trim());
+  if (vals.some(v => v === '')) {
+    $('#ca-fb').textContent = 'Rellena todos los huecos antes de responder.';
+    $('#ca-fb').className = 'msg bad';
+    return;
+  }
+  const secs = Math.round((Date.now() - CA.tItem) / 1000);
+  let allOk = true;
+  blanks.forEach(b => {
+    const i = +b.dataset.b;
+    const good = i % 2 === 0 ? Number(b.value) === it.t[i] : b.value === it.t[i];
+    b.classList.toggle('ok', good);
+    b.classList.toggle('bad', !good);
+    if (!good) allOk = false;
+    b.disabled = true;
+  });
+  if (allOk) CA.ok++;
+  $('#ca-fb').textContent = allOk
+    ? `Correcto (${secs} s): ${caFull(it)}`
+    : `No es correcto. La operación era: ${caFull(it)}`;
+  $('#ca-fb').className = 'msg ' + (allOk ? 'ok' : 'bad');
+  $('#ca-sub').hidden = true;
+  $('#ca-next').hidden = false;
+  $('#ca-next').textContent = CA.idx + 1 < NCALC ? 'Siguiente' : 'Ver resultado';
+  $('#ca-next').focus();
+};
+
+$('#ca-next').onclick = () => {
+  CA.idx++;
+  if (CA.idx >= NCALC) caEnd(); else caShow();
+};
+
+function caEnd() {
+  CA.finished = true;
+  const total = Math.round((Date.now() - CA.t0) / 1000);
+  $('#ca-card').hidden = true;
+  $('#ca-prog').textContent = 'Terminado';
+  $('#ca-bar').style.width = '100%';
+  $('#ca-time').textContent = fmt(total);
+  $('#ca-end').hidden = false;
+  $('#ca-end').innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p class="sum">Has acertado ${CA.ok} de ${NCALC} operaciones en ${fmt(total)}.</p>` +
+    `<p class="muted">Tiempo medio por operación: ${fmt(Math.round(total / NCALC))}.</p>` +
+    `<div class="row"><button id="ca-again" class="primary">Jugar otra vez</button></div>`;
+}
+
+$('#ca-end').onclick = e => { if (e.target.id === 'ca-again') caNew(); };
+
+/* ---------- Letras y números ---------- */
+const LP_LET = 'ABCDEFGHJKLMNPRSTUVWXYZ', NLP = 6;
+// Cada plantilla usa 5 letras (índices 0-4): palabras de la izquierda sumadas = palabra(s) de la derecha.
+const LP_TPL = [
+  { L: [[0, 1], [2, 3]], R: [[4, 1]] },
+  { L: [[0, 1], [0, 2]], R: [[3, 4]] },
+  { L: [[0, 1], [2, 1]], R: [[3, 0]] }
+];
+const wv = (w, v) => w.reduce((acc, i) => acc * 10 + v[i], 0);
+const lpLeft = (tpl, v) => tpl.L.reduce((s, w) => s + wv(w, v), 0);
+const lpRight = (tpl, v) => tpl.R.reduce((s, w) => s + wv(w, v), 0);
+// Cuenta asignaciones de dígitos distintos que cumplen la operación (paramos al llegar a cap).
+function lpCount(tpl, cap) {
+  const heads = new Set([...tpl.L, ...tpl.R].map(w => w[0]));
+  const used = Array(10).fill(false), v = Array(5).fill(0);
+  let c = 0;
+  const rec = k => {
+    if (c >= cap) return;
+    if (k === 5) { if (lpLeft(tpl, v) === lpRight(tpl, v)) c++; return; }
+    for (let d = 0; d <= 9; d++) {
+      if (used[d] || (d === 0 && heads.has(k))) continue;
+      used[d] = true; v[k] = d; rec(k + 1); used[d] = false;
+    }
+  };
+  rec(0);
+  return c;
+}
+// Genera una operación con una asignación válida. Cualquier asignación válida se acepta al responder.
+function lpGen() {
+  for (let tries = 0; tries < 3000; tries++) {
+    const tpl = LP_TPL[rint(0, LP_TPL.length - 1)];
+    const letters = LP_LET.split('').sort(() => Math.random() - 0.5).slice(0, 5);
+    const digs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5).slice(0, 5);
+    const heads = [...tpl.L, ...tpl.R].map(w => w[0]);
+    if (heads.some(h => digs[h] === 0)) continue;
+    if (lpLeft(tpl, digs) !== lpRight(tpl, digs)) continue;
+    return { letters, tpl, sol: digs };
+  }
+  return null;
+}
+// Una respuesta vale si cumple la operación, con dígitos distintos y sin cero inicial.
+function lpValid(p, v) {
+  if (new Set(v).size !== v.length) return false;
+  const heads = [...p.tpl.L, ...p.tpl.R].map(w => w[0]);
+  if (heads.some(h => v[h] === 0)) return false;
+  return lpLeft(p.tpl, v) === lpRight(p.tpl, v);
+}
+const wordOf = (w, letters) => w.map(i => letters[i]).join('');
+const eqHTML = p => {
+  const L = p.tpl.L.map(w => wordOf(w, p.letters)).join(' + ');
+  const R = p.tpl.R.map(w => wordOf(w, p.letters)).join(' ');
+  return `<span>${L}</span> <span>=</span> <span>${R}</span>`;
+};
+
+const LP = { puzzles: [], idx: 0, t0: null, done: 0, finished: false };
+
+function lpNew() {
+  LP.puzzles = [];
+  for (let k = 0; k < 200 && LP.puzzles.length < NLP; k++) { const p = lpGen(); if (p) LP.puzzles.push(p); }
+  LP.idx = 0; LP.done = 0; LP.t0 = null; LP.finished = false;
+  $('#lp-end').hidden = true;
+  lpShow();
+}
+
+function lpShow() {
+  if (!LP.t0) LP.t0 = Date.now();
+  const p = LP.puzzles[LP.idx];
+  $('#lp-prog').textContent = `Acertijo ${LP.idx + 1} de ${NLP}`;
+  $('#lp-bar').style.width = (LP.idx / NLP * 100) + '%';
+  $('#lp-q').innerHTML = eqHTML(p);
+  $('#lp-in').innerHTML = p.letters.map((L, k) =>
+    `<label>${L} <input class="blank" data-k="${k}" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Valor de ${L}" autocomplete="off"></label>`
+  ).join('');
+  $('#lp-sub').hidden = false;
+  $('#lp-next').hidden = true;
+  $('#lp-fb').textContent = '';
+  $('#lp-fb').className = 'msg';
+  $('#lp-card').hidden = false;
+  const first = $('#lp-in input');
+  if (first) first.focus();
+}
+
+$('#lp-form').onsubmit = e => {
+  e.preventDefault();
+  const p = LP.puzzles[LP.idx];
+  const ins = [...$('#lp-in').querySelectorAll('input')];
+  const vals = ins.map(i => i.value.trim());
+  if (vals.some(v => !/^[0-9]$/.test(v))) {
+    $('#lp-fb').textContent = 'Escribe un dígito del 0 al 9 en cada letra.';
+    $('#lp-fb').className = 'msg bad';
+    return;
+  }
+  const nums = vals.map(Number);
+  const allOk = lpValid(p, nums);
+  ins.forEach((inp, k) => {
+    inp.classList.toggle('ok', allOk);
+    inp.classList.toggle('bad', !allOk);
+    inp.disabled = true;
+  });
+  if (allOk) LP.done++;
+  const sol = p.letters.map((L, k) => `${L} = ${p.sol[k]}`).join(', ');
+  $('#lp-fb').textContent = allOk ? '¡Correcto!' : `No es correcto. Una solución era: ${sol}.`;
+  $('#lp-fb').className = 'msg ' + (allOk ? 'ok' : 'bad');
+  $('#lp-sub').hidden = true;
+  $('#lp-next').hidden = false;
+  $('#lp-next').textContent = LP.idx + 1 < NLP ? 'Siguiente' : 'Ver resultado';
+  $('#lp-next').focus();
+};
+
+$('#lp-next').onclick = () => {
+  LP.idx++;
+  if (LP.idx >= NLP) lpEnd(); else lpShow();
+};
+
+function lpEnd() {
+  LP.finished = true;
+  const total = Math.round((Date.now() - LP.t0) / 1000);
+  $('#lp-card').hidden = true;
+  $('#lp-prog').textContent = 'Terminado';
+  $('#lp-bar').style.width = '100%';
+  $('#lp-time').textContent = fmt(total);
+  $('#lp-end').hidden = false;
+  $('#lp-end').innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p class="sum">Has resuelto ${LP.done} de ${NLP} acertijos en ${fmt(total)}.</p>` +
+    `<p class="muted">Tiempo medio por acertijo: ${fmt(Math.round(total / NLP))}.</p>` +
+    `<div class="row"><button id="lp-again" class="primary">Jugar otra vez</button></div>`;
+}
+
+$('#lp-end').onclick = e => { if (e.target.id === 'lp-again') lpNew(); };
+
+/* ---------- Cronómetros ---------- */
+setInterval(() => {
+  if (LG.t0 && !LG.finished) $('#lg-time').textContent = fmt(Math.round((Date.now() - LG.t0) / 1000));
+  if (CA.t0 && !CA.finished) $('#ca-time').textContent = fmt(Math.round((Date.now() - CA.t0) / 1000));
+  if (LP.t0 && !LP.finished) $('#lp-time').textContent = fmt(Math.round((Date.now() - LP.t0) / 1000));
+}, 1000);
+
+lgNew();
+caNew();
+lpNew();
+</script>
+
+</body></html>
