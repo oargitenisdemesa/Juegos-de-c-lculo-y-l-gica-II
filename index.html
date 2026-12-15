@@ -135,8 +135,8 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <div class="opts">
   <label>Tamaño:
     <select id="size">
-      <option value="6">6 × 6 (fácil)</option>
-      <option value="7">7 × 7 (fácil+)</option>
+      <option value="7" selected>7 × 7 (difícil)</option>
+      <option value="8">8 × 8 (muy difícil)</option>
     </select>
   </label>
   <label>Tema:
@@ -628,7 +628,8 @@ function buildLevel(size, theme) {
     const cars = [{ id: 'T', r: exitRow, c: 0, len: 2, dir: 'h', target: true }];
     const occ = Array.from({ length: size }, () => Array(size).fill(false));
     occ[exitRow][0] = occ[exitRow][1] = true;
-    const nCars = theme === 'pocos' ? rint(4, 6) : theme === 'atasco' ? rint(10, 13) : rint(7, 10);
+    const big = size >= 8, extra = big ? 3 : size === 7 ? 1 : 0;
+    const nCars = theme === 'pocos' ? rint(5, 7) + extra : theme === 'atasco' ? rint(11, 14) + extra : rint(8, 11) + extra;
     let placed = 0, tries = 0;
     const addCar = (len, dir) => {
       for (let t = 0; t < 200; t++) {
@@ -658,12 +659,11 @@ function buildLevel(size, theme) {
     }
     // Ajuste: que el coche objetivo esté bloqueado por al menos un vehículo vertical.
     const solvedBoard = cars.map(c => ({ ...c }));
-    const scrambled = scramble(solvedBoard, size, 120 + rint(0, 80));
+    const scrambled = scramble(solvedBoard, size, 250 + rint(0, 120));
     if (!scrambled) continue;
     if (isSolved(scrambled)) continue;
-    const sol = solve(scrambled, size, 40000);
-    if (!sol || sol.length < 4) continue;
-    return { size, cars: scrambled, optimal: sol.length, theme: theme || 'rand' };
+    if (legalMoves(scrambled, size).some(m => scrambled[m.i].target)) continue;
+    return { size, cars: scrambled, optimal: null, theme: theme || 'rand' };
   }
   return null;
 }
