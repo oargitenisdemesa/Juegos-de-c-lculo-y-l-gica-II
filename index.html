@@ -693,7 +693,7 @@ function randomSlide(cars, state, size) {
 function buildLevel(size, theme, level) {
   const exitRow = Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
   const minD = BASE[level] + (size >= 8 ? 6 : 0);
-  const extra = Math.floor(level / 2) + (size >= 8 ? 3 : 0);
+  const extra = Math.floor(level / 2) + (size >= 8 ? 4 : 0);
   let best = null;
   for (let att = 0; att < 60; att++) {
     const occ = Array.from({ length: size }, () => Array(size).fill(false));
@@ -715,13 +715,13 @@ function buildLevel(size, theme, level) {
     };
 
     if (theme === 'camion') place(3);
-    const want = theme === 'pocos' ? rint(6, 8) + Math.floor(level / 2)
-      : theme === 'atasco' ? rint(13, 15) + extra
-      : rint(10, 12) + extra;
+    const want = theme === 'pocos' ? rint(10, 12) + Math.floor(level / 2)
+      : theme === 'atasco' ? rint(20, 24) + extra
+      : rint(16, 20) + extra;
     let tries = 0;
     while (cars.length - 1 < want && tries < 400) {
       tries++;
-      place(Math.random() < 0.7 ? 2 : 3);
+      place(Math.random() < 0.6 ? 1 : (Math.random() < 0.6 ? 2 : 3));
     }
 
     const cfg = cars.map(({ dir, line, len, target }) => ({ dir, line, len, target }));
