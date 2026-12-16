@@ -594,7 +594,7 @@ const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const NLEVELS = 10;
 // Movimientos mínimos que se exigen por nivel (tablero 7×7; en 8×8 se suma 4).
-const BASE = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+const BASE = [10, 14, 18, 22, 26, 30, 34, 38, 42, 46];
 
 /*
  Modelo: cada coche tiene dir ('h' o 'v'), line (fila o columna fija), len y target.
@@ -692,8 +692,8 @@ function randomSlide(cars, state, size) {
 // y se acepta solo si la solución mínima alcanza el número de movimientos exigido para ese nivel.
 function buildLevel(size, theme, level) {
   const exitRow = Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
-  const minD = BASE[level] + (size >= 8 ? 4 : 0);
-  const extra = Math.floor(level / 3) + (size >= 8 ? 2 : 0);
+  const minD = BASE[level] + (size >= 8 ? 6 : 0);
+  const extra = Math.floor(level / 2) + (size >= 8 ? 3 : 0);
   let best = null;
   for (let att = 0; att < 60; att++) {
     const occ = Array.from({ length: size }, () => Array(size).fill(false));
@@ -715,9 +715,9 @@ function buildLevel(size, theme, level) {
     };
 
     if (theme === 'camion') place(3);
-    const want = theme === 'pocos' ? rint(5, 7) + Math.floor(level / 3)
-      : theme === 'atasco' ? rint(11, 13) + extra
-      : rint(8, 10) + extra;
+    const want = theme === 'pocos' ? rint(6, 8) + Math.floor(level / 2)
+      : theme === 'atasco' ? rint(13, 15) + extra
+      : rint(10, 12) + extra;
     let tries = 0;
     while (cars.length - 1 < want && tries < 400) {
       tries++;
@@ -726,11 +726,11 @@ function buildLevel(size, theme, level) {
 
     const cfg = cars.map(({ dir, line, len, target }) => ({ dir, line, len, target }));
     let s = cars.map(c => c.a);
-    const steps = 120 + rint(0, 200);
+    const steps = 300 + rint(0, 300);
     for (let w = 0; w < steps; w++) s = randomSlide(cfg, s, size);
     if (isGoal(cfg, s, size)) continue;
 
-    const path = solve(cfg, size, s, 60000);
+    const path = solve(cfg, size, s, 150000);
     if (!path) continue;
     const cand = { size, cars: cfg, start: s, optimal: path.length, theme };
     if (path.length >= minD) return cand;
