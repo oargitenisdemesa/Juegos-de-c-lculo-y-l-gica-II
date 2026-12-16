@@ -75,6 +75,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="calculo" aria-pressed="false">Cadena de cálculos</button>
   <button data-tab="letras" aria-pressed="false">Letras y números</button>
   <button data-tab="aparcar" aria-pressed="false">Aparcar el coche</button>
+  <button data-tab="reglas" aria-pressed="false">Reglas que mandan</button>
 </nav>
 
 <section id="logica" class="game">
@@ -210,6 +211,56 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 </div>
 
 <div id="end" class="card end" hidden></div>
+</section>
+<style>
+#reglas .rg-hint{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;text-wrap:pretty}
+#reglas .rg-rules{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:12px}
+#reglas .rg-chip{background:var(--bg);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:12px}
+#reglas .rg-board{position:relative;margin:0 auto;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);border-radius:8px}
+#reglas .rg-ent{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.05;overflow:hidden;user-select:none;padding:2px;box-sizing:border-box;border-radius:6px}
+#reglas .rg-txt{background:#ffd84d;color:#2a1f00;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#reglas .rg-obj{border-radius:10px}
+#reglas .rg-c-baba{background:#8ef0a6;color:#0d2b16}
+#reglas .rg-c-roca{background:#b98a5e;color:#2b1a08}
+#reglas .rg-c-muro{background:#6d6a8a;color:#fff}
+#reglas .rg-c-bandera{background:#ff7a59;color:#2b0d05}
+#reglas .rg-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
+#reglas .rg-empty{visibility:hidden}
+#reglas .rg-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#reglas .rg-msg{text-align:center;min-height:22px;margin:10px 0 0}
+#reglas .rg-win{color:var(--ok);font-weight:700}
+#reglas .rg-lose{color:var(--bad)}
+</style>
+<section id="reglas" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Los bloques amarillos son palabras: BABA, ROCA, MURO, BANDERA, ES, TÚ, EMPUJA, PARA, GANA y MUERE. Los objetos de color son lo que controlas.</li>
+      <li>Si alineas tres palabras en línea (sujeto, ES y propiedad), se crea una regla. Por ejemplo, BABA ES TÚ te da el control de Baba.</li>
+      <li>Las reglas se leen de izquierda a derecha o de arriba abajo. Puedes empujar las palabras para cambiar las reglas.</li>
+      <li>Usa las flechas o W A S D para moverte, Z para deshacer y R para reiniciar. En el móvil, usa las flechas de la pantalla.</li>
+      <li>Llega a la meta para superar el nivel. Si no queda ningún TÚ, deshaz el último movimiento.</li>
+    </ol>
+  </details>
+  <p class="rules">Empuja las palabras para formar reglas y cambiar lo que puedes hacer.</p>
+  <div class="bar"><span id="rg-level"></span><span id="rg-steps"></span></div>
+  <div class="card">
+    <div class="rg-hint" id="rg-hint"></div>
+    <div class="rg-rules" id="rg-rules"></div>
+    <div class="rg-board" id="rg-board"></div>
+    <p class="rg-msg" id="rg-msg" aria-live="polite"></p>
+    <div class="rg-pad">
+      <span class="rg-empty"></span><button type="button" data-rg-dir="up" aria-label="Arriba">↑</button><span class="rg-empty"></span>
+      <button type="button" data-rg-dir="left" aria-label="Izquierda">←</button>
+      <button type="button" data-rg-dir="down" aria-label="Abajo">↓</button>
+      <button type="button" data-rg-dir="right" aria-label="Derecha">→</button>
+    </div>
+    <div class="rg-controls">
+      <button type="button" id="rg-undo">Deshacer</button>
+      <button type="button" id="rg-reset">Reiniciar</button>
+      <button type="button" id="rg-next" hidden class="primary">Siguiente nivel</button>
+    </div>
+  </div>
 </section>
 <script>
 const $ = s => document.querySelector(s);
@@ -1055,4 +1106,156 @@ newGame();
 })();
 </script>
 
+<script>
+(() => {
+const W={b:'BABA',r:'ROCA',m:'MURO',g:'BANDERA',e:'ES',y:'TÚ',p:'EMPUJA',s:'PARA',w:'GANA',d:'MUERE'};
+const PROPS={'TÚ':'YOU','EMPUJA':'PUSH','PARA':'STOP','GANA':'WIN','MUERE':'DEFEAT'};
+const NOUNS=['BABA','ROCA','MURO','BANDERA'];
+const OBJ={B:'BABA',R:'ROCA',M:'MURO',G:'BANDERA'};
+const CLS={BABA:'rg-c-baba',ROCA:'rg-c-roca',MURO:'rg-c-muro',BANDERA:'rg-c-bandera'};
+const LEVELS=[
+  {name:'Primera regla',
+   hint:'BABA ES TÚ ya está escrito, así que Baba es tuya. BANDERA ES GANA también está formada: llega a la bandera.',
+   map:['........','........','bey....G','........','..B.....','gew.....']},
+  {name:'Empuja una palabra',
+   hint:'Falta GANA en la regla BANDERA ES GANA. Empuja la palabra GANA hacia la izquierda hasta completarla, y después vuelve a la bandera.',
+   map:['........','........','bey.....','........','B.......','........','ge....wG']}
+];
+let COLS=8,ROWS=6,lvl=0,ents=[],rules=[],tmap={},hist=[],won=false,dead=false,steps=0;
+const sec=document.getElementById('reglas');
+const board=document.getElementById('rg-board');
+
+function parse(map){
+  const out=[];
+  map.forEach((row,y)=>[...row].forEach((c,x)=>{
+    if(W[c]) out.push({kind:'txt',name:W[c],x,y});
+    else if(OBJ[c]) out.push({kind:'obj',name:OBJ[c],x,y});
+  }));
+  return out;
+}
+function refresh(){
+  const words=ents.filter(e=>e.kind==='txt');
+  const wordAt=(x,y)=>words.find(e=>e.x===x&&e.y===y);
+  rules=[]; tmap={};
+  for(const t of words){
+    if(!NOUNS.includes(t.name)) continue;
+    for(const [dx,dy] of [[1,0],[0,1]]){
+      const a=wordAt(t.x+dx,t.y+dy), b=wordAt(t.x+2*dx,t.y+2*dy);
+      if(a&&a.name==='ES'&&b){
+        if(PROPS[b.name]) rules.push({subj:t.name,prop:PROPS[b.name]});
+        else if(NOUNS.includes(b.name)) tmap[t.name]=b.name;
+      }
+    }
+  }
+}
+const eff=e=>e.kind==='obj'?(tmap[e.name]||e.name):e.name;
+const has=(e,p)=>e.kind==='obj'&&rules.some(r=>r.subj===eff(e)&&r.prop===p);
+const isPush=e=>e.kind==='txt'||has(e,'PUSH');
+function canMove(e,dx,dy){
+  const nx=e.x+dx, ny=e.y+dy;
+  if(nx<0||ny<0||nx>=COLS||ny>=ROWS) return false;
+  for(const o of ents){
+    if(o===e||o.x!==nx||o.y!==ny) continue;
+    if(has(o,'STOP')) return false;
+    if(isPush(o)&&!canMove(o,dx,dy)) return false;
+  }
+  return true;
+}
+function doMove(e,dx,dy){
+  const nx=e.x+dx, ny=e.y+dy;
+  for(const o of [...ents]){
+    if(o!==e&&o.x===nx&&o.y===ny&&isPush(o)) doMove(o,dx,dy);
+  }
+  e.x=nx; e.y=ny;
+}
+function step(dx,dy){
+  if(won||dead) return;
+  const you=ents.filter(e=>has(e,'YOU'));
+  if(!you.length||!you.every(e=>canMove(e,dx,dy))) return;
+  hist.push(JSON.stringify(ents));
+  steps++;
+  you.forEach(e=>doMove(e,dx,dy));
+  refresh();
+  const kill=[];
+  for(const e of ents.filter(e=>has(e,'YOU'))){
+    for(const o of ents){
+      if(o===e||o.x!==e.x||o.y!==e.y) continue;
+      if(has(o,'WIN')) won=true;
+      if(has(o,'DEFEAT')) kill.push(e);
+    }
+  }
+  ents=ents.filter(e=>!kill.includes(e));
+  refresh();
+  if(!ents.some(e=>has(e,'YOU'))) dead=true;
+  render();
+}
+function undo(){
+  if(!hist.length) return;
+  ents=JSON.parse(hist.pop());
+  won=false; dead=false; steps=Math.max(0,steps-1);
+  refresh(); render();
+}
+function load(i){
+  lvl=i;
+  const map=LEVELS[i].map;
+  ROWS=map.length; COLS=map[0].length;
+  ents=parse(map); hist=[]; won=false; dead=false; steps=0;
+  refresh(); render();
+}
+const propWord=p=>Object.keys(PROPS).find(k=>PROPS[k]===p);
+function render(){
+  const avail=Math.max(200,board.parentElement.clientWidth-34);
+  const cell=Math.min(48,Math.floor(avail/COLS));
+  board.style.width=COLS*cell+'px';
+  board.style.height=ROWS*cell+'px';
+  board.style.backgroundSize=`${cell}px ${cell}px`;
+  board.innerHTML='';
+  for(const e of ents){
+    const d=document.createElement('div');
+    const name=eff(e);
+    d.className='rg-ent '+(e.kind==='txt'?'rg-txt':'rg-obj '+CLS[name]);
+    d.style.left=(e.x*cell+3)+'px';
+    d.style.top=(e.y*cell+3)+'px';
+    d.style.width=d.style.height=(cell-6)+'px';
+    d.style.fontSize=Math.max(8,Math.min(11,cell*0.19))+'px';
+    d.textContent=name;
+    board.appendChild(d);
+  }
+  const chips=document.getElementById('rg-rules');
+  chips.innerHTML='';
+  const list=rules.map(r=>`${r.subj} ES ${propWord(r.prop)}`).concat(Object.entries(tmap).map(([a,b])=>`${a} ES ${b}`));
+  for(const t of list){
+    const c=document.createElement('span');
+    c.className='rg-chip'; c.textContent=t; chips.appendChild(c);
+  }
+  document.getElementById('rg-level').textContent=`Nivel ${lvl+1} de ${LEVELS.length}: ${LEVELS[lvl].name}`;
+  document.getElementById('rg-steps').textContent=`Pasos: ${steps}`;
+  document.getElementById('rg-hint').textContent=LEVELS[lvl].hint;
+  const msg=document.getElementById('rg-msg');
+  msg.className='rg-msg';
+  if(won){ msg.classList.add('rg-win'); msg.textContent='¡Nivel superado!'; }
+  else if(dead){ msg.classList.add('rg-lose'); msg.textContent='Ya no queda ningún TÚ. Deshaz el último movimiento.'; }
+  else msg.textContent='';
+  document.getElementById('rg-next').hidden=!(won&&lvl+1<LEVELS.length);
+}
+const DIRS={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+document.addEventListener('keydown',ev=>{
+  if(sec.hidden) return;
+  const k=ev.key.toLowerCase();
+  if(DIRS[k]){ev.preventDefault(); step(...DIRS[k]);}
+  else if(k==='z') undo();
+  else if(k==='r') load(lvl);
+});
+sec.querySelectorAll('[data-rg-dir]').forEach(btn=>{
+  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.rgDir];
+  btn.addEventListener('click',()=>step(...d));
+});
+document.getElementById('rg-undo').addEventListener('click',undo);
+document.getElementById('rg-reset').addEventListener('click',()=>load(lvl));
+document.getElementById('rg-next').addEventListener('click',()=>load(lvl+1));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ if(!sec.hidden) render(); }));
+window.addEventListener('resize',()=>{ if(!sec.hidden) render(); });
+load(0);
+})();
+</script>
 </body></html>
