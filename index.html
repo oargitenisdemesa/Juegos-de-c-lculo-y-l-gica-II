@@ -58,17 +58,17 @@ button[aria-pressed="true"],button.primary{background:var(--accent);color:#fff;b
 /* Aparcar */
 #board{position:relative;background:var(--grid);border:4px solid var(--road);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;max-width:420px;aspect-ratio:1/1;margin:0 auto}
 #board .exit{position:absolute;background:var(--ok);border-radius:0 6px 6px 0;pointer-events:none}
-.car{position:absolute;box-sizing:border-box;border-radius:8px;cursor:grab;border:2px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;padding:4px}
+.car{position:absolute;box-sizing:border-box;border-radius:6px;cursor:grab;border:2px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;padding:2px}
 .car.h{flex-direction:row}
 .car.v{flex-direction:column}
 .car.sel{outline:3px solid #ffd60a;outline-offset:1px}
 .car.target{background:#dc2626}
 .car.c0{background:#2563eb}.car.c1{background:#16a34a}.car.c2{background:#f59e0b}.car.c3{background:#7c3aed}
 .car.c4{background:#0891b2}.car.c5{background:#db2777}.car.c6{background:#65a30d}.car.c7{background:#ea580c}
-.car .win{width:70%;height:22%;background:rgba(255,255,255,.35);border-radius:4px;position:absolute}
+.car.wall{background:#334155;border:2px solid #0f172a;cursor:not-allowed;box-shadow:inset 0 0 0 3px rgba(255,255,255,.08)}
+.car .win{width:70%;height:22%;background:rgba(255,255,255,.35);border-radius:4px}
 .car.h .win{width:22%;height:70%}
 .car span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.car.h span{margin-left:auto}
 </style>
 </head>
 <body>
@@ -145,6 +145,7 @@ button[aria-pressed="true"],button.primary{background:var(--accent);color:#fff;b
       <select id="size">
         <option value="7" selected>7 × 7</option>
         <option value="8">8 × 8</option>
+        <option value="9">9 × 9 (extremo)</option>
       </select>
     </label>
     <label>Tema:
@@ -157,7 +158,7 @@ button[aria-pressed="true"],button.primary{background:var(--accent);color:#fff;b
     </label>
     <label><input type="checkbox" id="sound-toggle"> Sonido</label>
   </div>
-  <p class="muted"><b>Objetivo:</b> saca el coche <b>ROJO</b> por la salida verde (a la derecha del tablero). Arrastra cada vehículo en la dirección en la que va. No puedes pasar por encima de otro. La dificultad sube con cada nivel: más coches y solución más larga.</p>
+  <p class="muted"><b>Objetivo:</b> saca el coche <b>ROJO</b> por la salida verde (a la derecha de su fila). Arrastra cada vehículo en cualquier dirección, horizontal o vertical. No puedes pasar por encima de otro vehículo. Los bloques grises son fijos y no se pueden mover. Cada movimiento cuenta, y cada nivel exige más movimientos que el anterior.</p>
   <div class="bar"><span id="prog">Nivel 1 de 10</span><span id="timer">0:00</span></div>
   <div id="board" role="application" aria-label="Tablero de aparcamiento" tabindex="0"></div>
   <p id="msg" class="msg" aria-live="polite"></p>
@@ -210,7 +211,7 @@ function randStmt() {
   const k = KINDS[rint(0, 5)], a = rint(0, N - 1), b = (a + rint(1, N - 1)) % N;
   return { k, a, b };
 }
-// Acertijo con solución única, comprobada por fuerza bruta. Se genera a partir de una verdad real, así que siempre tiene solución.
+// Acertijo con solución única, comprobada por fuerza bruta. Se genera desde una verdad real, así que siempre tiene solución.
 function genPuzzle() {
   for (let tries = 0; tries < 20000; tries++) {
     const t = COMBOS[rint(0, 15)], st = [];
@@ -365,7 +366,6 @@ function countSolutions(t, pos, R) {
   rec(0);
   return count;
 }
-// Cada operación se genera a partir de una base real, así que tiene al menos una solución.
 function calcGen() {
   for (let tries = 0; tries < 5000; tries++) {
     const t = [rint(2, 12), OPS[rint(0, 3)], rint(2, 12), OPS[rint(0, 3)], rint(2, 12)];
@@ -474,7 +474,6 @@ const wv = (w, v) => w.reduce((acc, i) => acc * 10 + v[i], 0);
 const lpLeft = (tpl, v) => tpl.L.reduce((s, w) => s + wv(w, v), 0);
 const lpRight = (tpl, v) => tpl.R.reduce((s, w) => s + wv(w, v), 0);
 
-// Genera una operación a partir de una asignación real de dígitos, así que siempre tiene solución.
 function lpGen() {
   for (let tries = 0; tries < 3000; tries++) {
     const tpl = LP_TPL[rint(0, LP_TPL.length - 1)];
@@ -593,157 +592,207 @@ const $ = s => document.querySelector(s);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const NLEVELS = 10;
-// Movimientos mínimos que se exigen por nivel (tablero 7×7; en 8×8 se suma 4).
 const BASE = [10, 14, 18, 22, 26, 30, 34, 38, 42, 46];
+const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
 /*
- Modelo: cada coche tiene dir ('h' o 'v'), line (fila o columna fija), len y target.
- El estado es un array con la coordenada a lo largo del eje de cada coche
- (columna si es horizontal, fila si es vertical). El coche objetivo es siempre el índice 0.
- Un "movimiento" es deslizar un coche cualquier número de casillas en su eje.
+ Modelo:
+ - Cada coche tiene forma (dir 'h' u 'v', len) y es el objetivo si target es true (índice 0).
+ - Estado: array de posiciones [fila, columna] de la esquina superior izquierda de cada coche.
+ - Un movimiento desliza un coche cualquier número de casillas en una de las 4 direcciones,
+   sin pasar por encima de otros coches. Cada deslizamiento cuenta como un movimiento.
+ - El objetivo está en la fila de salida y llega al borde derecho.
 */
 const ST = {
   size: 7, theme: 'rand', level: 0, levels: [],
-  cars: [], state: [], start: [], history: [], sel: null,
+  cars: [], exitRow: 0, state: [], start: [], history: [], sel: null,
   moves: 0, t0: null, levelStart: 0, times: [], hints: 0,
   finished: false, solvedCount: 0, won: false
 };
 let drag = null;
 
-const cellsOf = (c, a) => {
-  const out = [];
-  for (let k = 0; k < c.len; k++) out.push(c.dir === 'h' ? [c.line, a + k] : [a + k, c.line]);
-  return out;
-};
-const gridOf = (cars, state, size) => {
-  const g = Array.from({ length: size }, () => Array(size).fill(-1));
-  cars.forEach((c, i) => cellsOf(c, state[i]).forEach(([r, k]) => { g[r][k] = i; }));
-  return g;
-};
-// Rango [lo, hi] al que puede llegar el coche i sin chocar con otros.
-const rangeOf = (cars, state, size, g, i) => {
-  const c = cars[i];
-  let lo = state[i], hi = state[i];
-  const cellAt = a => c.dir === 'h' ? [c.line, a] : [a, c.line];
-  while (lo - 1 >= 0) {
-    const [r, k] = cellAt(lo - 1);
-    if (g[r][k] !== -1) break;
-    lo--;
-  }
-  while (hi + c.len < size) {
-    const [r, k] = cellAt(hi + c.len);
-    if (g[r][k] !== -1) break;
-    hi++;
-  }
-  return [lo, hi];
-};
-const isGoal = (cars, state, size) => state[0] + cars[0].len >= size;
+const cp = s => s.map(p => p.slice());
 
-// BFS sobre movimientos (cada movimiento desliza un coche cualquier distancia).
-// Devuelve la lista mínima de movimientos o null si no se encuentra dentro del límite.
-function solve(cars, size, start, limit = 60000) {
-  if (isGoal(cars, start, size)) return [];
-  const nodes = [{ s: start, p: -1, mv: null }];
-  const seen = new Set([start.join(',')]);
-  for (let h = 0; h < nodes.length; h++) {
-    const cur = nodes[h];
-    const g = gridOf(cars, cur.s, size);
-    for (let i = 0; i < cars.length; i++) {
-      const [lo, hi] = rangeOf(cars, cur.s, size, g, i);
-      for (let v = lo; v <= hi; v++) {
-        if (v === cur.s[i]) continue;
-        const ns = cur.s.slice();
-        ns[i] = v;
-        const key = ns.join(',');
-        if (seen.has(key)) continue;
-        seen.add(key);
-        nodes.push({ s: ns, p: h, mv: { i, to: v } });
-        if (isGoal(cars, ns, size)) {
-          const path = [];
-          let x = nodes.length - 1;
-          while (nodes[x].p !== -1) { path.unshift(nodes[x].mv); x = nodes[x].p; }
-          return path;
+// Casillas ocupadas por un coche colocado en (r, c).
+function cellsOf(car, r, c) {
+  const out = [];
+  for (let k = 0; k < car.len; k++) out.push(car.dir === 'h' ? [r, c + k] : [r + k, c]);
+  return out;
+}
+function gridOf(cars, state, size) {
+  const g = Array.from({ length: size }, () => Array(size).fill(-1));
+  cars.forEach((c, i) => cellsOf(c, state[i][0], state[i][1]).forEach(([r, k]) => { g[r][k] = i; }));
+  return g;
+}
+// ¿Puede el coche i estar en (r, c)? Sus propias casillas actuales cuentan como libres.
+function okPos(car, g, i, size, r, c) {
+  for (const [rr, cc] of cellsOf(car, r, c)) {
+    if (rr < 0 || cc < 0 || rr >= size || cc >= size) return false;
+    const o = g[rr][cc];
+    if (o !== -1 && o !== i) return false;
+  }
+  return true;
+}
+// Todos los destinos a los que puede deslizarse el coche i.
+function movesOf(cars, state, size, g, i) {
+  if (cars[i].fixed) return [];
+  const [r0, c0] = state[i];
+  const out = [];
+  for (const [dr, dc] of DIRS) {
+    for (let k = 1; ; k++) {
+      const nr = r0 + dr * k, nc = c0 + dc * k;
+      if (!okPos(cars[i], g, i, size, nr, nc)) break;
+      out.push({ i, r: nr, c: nc });
+    }
+  }
+  return out;
+}
+// Rango [lo, hi] (por el eje elegido) al que puede llegar el coche i desde su posición actual.
+function axisRange(cars, state, size, g, i, axis) {
+  const [r0, c0] = state[i];
+  const idx = axis === 'h' ? 1 : 0;
+  const base = idx === 1 ? c0 : r0;
+  const at = v => idx === 1 ? okPos(cars[i], g, i, size, r0, v) : okPos(cars[i], g, i, size, v, c0);
+  let lo = base, hi = base;
+  while (at(lo - 1)) lo--;
+  while (at(hi + 1)) hi++;
+  return [lo, hi];
+}
+const isGoal = (cars, state, exitRow, size) =>
+  state[0][0] === exitRow && state[0][1] + cars[0].len >= size;
+
+// Heurística admisible: coches que tapan la salida + 1 si el objetivo no está en la fila de salida.
+function hOf(cars, state, exitRow) {
+  let n = state[0][0] !== exitRow ? 1 : 0;
+  const tc = state[0][1] + cars[0].len;
+  const hit = new Set();
+  for (let j = 1; j < cars.length; j++) {
+    if (cars[j].fixed) continue;
+    for (const [rr, cc] of cellsOf(cars[j], state[j][0], state[j][1])) {
+      if (rr === exitRow && cc >= tc) hit.add(j);
+    }
+  }
+  return n + hit.size;
+}
+
+// A* con cota de expansiones. Devuelve la lista mínima de movimientos o null si no termina dentro del límite.
+function solve(cars, size, exitRow, start, limit = 60000) {
+  const key = s => s.map(p => p[0] * size + p[1]).join(',');
+  if (isGoal(cars, start, exitRow, size)) return [];
+  const nodes = [{ s: start, g: 0, p: -1, mv: null }];
+  const best = new Map([[key(start), 0]]);
+  const buckets = [];
+  const push = (f, id) => { (buckets[f] ||= []).push(id); };
+  push(hOf(cars, start, exitRow), 0);
+  let expanded = 0;
+  for (let f = 0; f < buckets.length; f++) {
+    const list = buckets[f];
+    if (!list) continue;
+    while (list.length) {
+      const id = list.pop();
+      const node = nodes[id];
+      if (best.get(key(node.s)) !== node.g) continue; // entrada obsoleta
+      if (isGoal(cars, node.s, exitRow, size)) {
+        const out = [];
+        let x = id;
+        while (nodes[x].p !== -1) { out.unshift(nodes[x].mv); x = nodes[x].p; }
+        return out;
+      }
+      if (++expanded > limit) return null;
+      const g = gridOf(cars, node.s, size);
+      for (let i = 0; i < cars.length; i++) {
+        for (const m of movesOf(cars, node.s, size, g, i)) {
+          const ns = cp(node.s);
+          ns[i] = [m.r, m.c];
+          const k = key(ns), ng = node.g + 1;
+          const prev = best.get(k);
+          if (prev !== undefined && prev <= ng) continue;
+          best.set(k, ng);
+          nodes.push({ s: ns, g: ng, p: id, mv: { i, r: m.r, c: m.c } });
+          push(ng + hOf(cars, ns, exitRow), nodes.length - 1);
         }
-        if (nodes.length >= limit) return null;
       }
     }
   }
   return null;
 }
 
-// Desplaza un coche al azar (movimiento legal). Como los movimientos son reversibles, el tablero sigue teniendo solución.
-function randomSlide(cars, state, size) {
+// Un movimiento legal al azar. Como cada deslizamiento se puede deshacer, el tablero sigue teniendo solución.
+function randomMove(cars, state, size) {
   const g = gridOf(cars, state, size);
-  for (let t = 0; t < 30; t++) {
+  for (let t = 0; t < 40; t++) {
     const i = rint(0, cars.length - 1);
-    const [lo, hi] = rangeOf(cars, state, size, g, i);
-    if (hi > lo) {
-      let v;
-      do { v = rint(lo, hi); } while (v === state[i]);
-      const ns = state.slice();
-      ns[i] = v;
+    const ms = movesOf(cars, state, size, g, i);
+    if (ms.length) {
+      const m = ms[rint(0, ms.length - 1)];
+      const ns = cp(state);
+      ns[i] = [m.r, m.c];
       return ns;
     }
   }
   return state;
 }
 
-// Genera un nivel: tablero resuelto con coches colocados al azar, mezclado con movimientos legales,
-// y se acepta solo si la solución mínima alcanza el número de movimientos exigido para ese nivel.
+// Genera un nivel: coches colocados al azar, mezclados con movimientos legales,
+// y se acepta si la solución mínima alcanza el número de movimientos exigido para ese nivel.
 function buildLevel(size, theme, level) {
   const exitRow = Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
-  const minD = BASE[level] + (size >= 8 ? 6 : 0);
-  const extra = Math.floor(level / 2) + (size >= 8 ? 4 : 0);
-  let best = null;
-  for (let att = 0; att < 60; att++) {
+  const big = Math.max(0, size - 7);
+  const minD = BASE[level] + big * 6;
+  const extra = Math.floor(level / 2) + big * 4;
+  let best = null, last = null;
+  for (let att = 0; att < 12; att++) {
     const occ = Array.from({ length: size }, () => Array(size).fill(false));
-    const cars = [{ dir: 'h', line: exitRow, len: 2, target: true, a: size - 2 }];
+    const cars = [{ dir: 'h', len: 2, target: true, r: exitRow, c: size - 2 }];
     occ[exitRow][size - 2] = occ[exitRow][size - 1] = true;
 
-    const place = len => {
+    const place = (len, fixed = false) => {
       for (let t = 0; t < 200; t++) {
         const dir = Math.random() < 0.5 ? 'h' : 'v';
-        const line = rint(0, size - 1), a = rint(0, size - len);
-        const cells = [];
-        for (let k = 0; k < len; k++) cells.push(dir === 'h' ? [line, a + k] : [a + k, line]);
-        if (cells.some(([r, k]) => occ[r][k])) continue;
-        cells.forEach(([r, k]) => { occ[r][k] = true; });
-        cars.push({ dir, line, len, target: false, a });
+        const r = rint(0, size - 1), c = rint(0, size - 1);
+        if (dir === 'h' ? c + len > size : r + len > size) continue;
+        const cells = dir === 'h' ? [...Array(len)].map((_, k) => [r, c + k]) : [...Array(len)].map((_, k) => [r + k, c]);
+        if (cells.some(([rr, cc]) => occ[rr][cc])) continue;
+        cells.forEach(([rr, cc]) => { occ[rr][cc] = true; });
+        cars.push({ dir, len, target: false, fixed, r, c });
         return true;
       }
       return false;
     };
 
+    // Bloques fijos (muros grises) que no se mueven y tapan parte del tablero.
+    const nWalls = rint(3, 5) + Math.floor(level / 3) + big * 2;
+    for (let w = 0; w < nWalls; w++) place(Math.random() < 0.5 ? 1 : 2, true);
     if (theme === 'camion') place(3);
     const want = theme === 'pocos' ? rint(10, 12) + Math.floor(level / 2)
       : theme === 'atasco' ? rint(20, 24) + extra
       : rint(16, 20) + extra;
     let tries = 0;
-    while (cars.length - 1 < want && tries < 400) {
+    while (cars.filter(c => !c.fixed).length - 1 < want && tries < 400) {
       tries++;
       place(Math.random() < 0.6 ? 1 : (Math.random() < 0.6 ? 2 : 3));
     }
 
-    const cfg = cars.map(({ dir, line, len, target }) => ({ dir, line, len, target }));
-    let s = cars.map(c => c.a);
+    const cfg = cars.map(({ dir, len, target, fixed }) => ({ dir, len, target, fixed: !!fixed }));
+    let s = cars.map(c => [c.r, c.c]);
     const steps = 300 + rint(0, 300);
-    for (let w = 0; w < steps; w++) s = randomSlide(cfg, s, size);
-    if (isGoal(cfg, s, size)) continue;
+    for (let w = 0; w < steps; w++) s = randomMove(cfg, s, size);
+    if (isGoal(cfg, s, exitRow, size)) continue;
 
-    const path = solve(cfg, size, s, 150000);
-    if (!path) continue;
-    const cand = { size, cars: cfg, start: s, optimal: path.length, theme };
-    if (path.length >= minD) return cand;
-    if (!best || path.length > best.optimal) best = cand;
+    const path = solve(cfg, size, exitRow, s, 60000);
+    const cand = { size, exitRow, cars: cfg, start: s, optimal: path ? path.length : null, theme };
+    last = cand;
+    if (path && path.length >= minD) return cand;
+    if (path && (!best || path.length > best.optimal)) best = cand;
   }
-  return best;
+  return best || last;
 }
 
 function getLevel(k) {
   if (!ST.levels[k]) {
     let lv = null;
     for (let t = 0; t < 4 && !lv; t++) lv = buildLevel(ST.size, ST.theme, k);
-    if (!lv) lv = buildLevel(ST.size, 'rand', 0); // último recurso: nivel básico
+    if (!lv) lv = buildLevel(ST.size, 'pocos', 0);
     ST.levels[k] = lv;
   }
   return ST.levels[k];
@@ -755,17 +804,17 @@ function drawBoard() {
   const lv = getLevel(ST.level);
   ST.cars = lv.cars;
   ST.size = lv.size;
+  ST.exitRow = lv.exitRow;
   b.innerHTML = '';
-  b.style.setProperty('--n', ST.size);
   ST.cars.forEach((c, i) => {
     const el = document.createElement('div');
-    el.className = 'car ' + c.dir + (c.target ? ' target' : ` c${i % 8}`);
+    el.className = 'car ' + c.dir + (c.fixed ? ' wall' : c.target ? ' target' : ` c${i % 8}`);
     el.dataset.i = i;
     el.setAttribute('aria-label', c.target ? 'Coche rojo objetivo' : `Vehículo ${i}`);
     const w = document.createElement('div');
     w.className = 'win';
     const lb = document.createElement('span');
-    lb.textContent = c.target ? 'ROJO' : String(i);
+    lb.textContent = c.fixed ? '■' : c.target ? 'ROJO' : String(i);
     el.append(w, lb);
     b.appendChild(el);
   });
@@ -773,19 +822,18 @@ function drawBoard() {
   ex.className = 'exit';
   ex.style.left = 'calc(100% + 4px)';
   ex.style.width = '14px';
-  ex.style.top = (ST.cars[0].line * 100 / ST.size) + '%';
+  ex.style.top = (ST.exitRow * 100 / ST.size) + '%';
   ex.style.height = (100 / ST.size) + '%';
   b.appendChild(ex);
   refreshAll();
 }
 
-// Actualiza posiciones sin recrear elementos (así el arrastre no se rompe).
 function updateCar(i) {
   const el = $('#board').querySelector(`.car[data-i="${i}"]`);
   if (!el) return;
-  const c = ST.cars[i], a = ST.state[i], cell = 100 / ST.size;
-  el.style.left = (c.dir === 'h' ? a : c.line) * cell + '%';
-  el.style.top = (c.dir === 'h' ? c.line : a) * cell + '%';
+  const c = ST.cars[i], [r, col] = ST.state[i], cell = 100 / ST.size;
+  el.style.left = col * cell + '%';
+  el.style.top = r * cell + '%';
   el.style.width = (c.dir === 'h' ? c.len : 1) * cell + '%';
   el.style.height = (c.dir === 'h' ? 1 : c.len) * cell + '%';
   el.classList.toggle('sel', ST.sel === i);
@@ -798,19 +846,20 @@ function refreshAll() {
 }
 
 /* ---------- Interacción ---------- */
-function moveCarTo(i, v) {
-  if (v === ST.state[i]) return;
-  ST.state[i] = v;
+function setPos(i, p) {
+  const cur = ST.state[i];
+  if (cur[0] === p[0] && cur[1] === p[1]) return;
+  ST.state[i] = p;
   updateCar(i);
 }
 function commitMove(before) {
-  const changed = before.some((v, i) => v !== ST.state[i]);
+  const changed = before.some((p, i) => p[0] !== ST.state[i][0] || p[1] !== ST.state[i][1]);
   if (!changed) return;
   ST.history.push(before);
   ST.moves++;
   playTick();
   $('#btn-undo').disabled = false;
-  if (isGoal(ST.cars, ST.state, ST.size)) onWin();
+  if (isGoal(ST.cars, ST.state, ST.exitRow, ST.size)) onWin();
 }
 
 function bindBoard() {
@@ -820,15 +869,16 @@ function bindBoard() {
     const el = e.target.closest('.car');
     if (!el) return;
     const i = +el.dataset.i;
+    if (ST.cars[i].fixed) return;
     ST.sel = i;
-    const c = ST.cars[i];
-    const [lo, hi] = rangeOf(ST.cars, ST.state, ST.size, gridOf(ST.cars, ST.state, ST.size), i);
+    const g = gridOf(ST.cars, ST.state, ST.size);
     drag = {
-      i, lo, hi,
-      p0: c.dir === 'h' ? e.clientX : e.clientY,
-      a0: ST.state[i],
-      before: ST.state.slice(),
-      cell: b.clientWidth / ST.size
+      i, g,
+      px: e.clientX, py: e.clientY,
+      start: ST.state[i].slice(),
+      before: cp(ST.state),
+      cell: b.clientWidth / ST.size,
+      axis: null, lo: 0, hi: 0
     };
     refreshAll();
     try { b.setPointerCapture(e.pointerId); } catch (_) {}
@@ -836,12 +886,17 @@ function bindBoard() {
   });
   b.addEventListener('pointermove', e => {
     if (!drag) return;
-    const c = ST.cars[drag.i];
-    const cur = c.dir === 'h' ? e.clientX : e.clientY;
-    const off = (cur - drag.p0) / drag.cell;
-    let v = Math.round(drag.a0 + off);
-    v = Math.max(drag.lo, Math.min(drag.hi, v));
-    moveCarTo(drag.i, v);
+    const dx = (e.clientX - drag.px) / drag.cell;
+    const dy = (e.clientY - drag.py) / drag.cell;
+    if (!drag.axis) {
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+      [drag.lo, drag.hi] = axisRange(ST.cars, ST.state, ST.size, drag.g, drag.i, drag.axis);
+    }
+    const off = drag.axis === 'h' ? dx : dy;
+    const base = drag.axis === 'h' ? drag.start[1] : drag.start[0];
+    const v = Math.max(drag.lo, Math.min(drag.hi, Math.round(base + off)));
+    setPos(drag.i, drag.axis === 'h' ? [drag.start[0], v] : [v, drag.start[1]]);
   });
   const end = () => {
     if (!drag) return;
@@ -855,18 +910,17 @@ function bindBoard() {
   // Teclado: flechas para mover el coche seleccionado una casilla.
   b.addEventListener('keydown', e => {
     if (ST.sel === null || ST.won) return;
-    const c = ST.cars[ST.sel];
     const map = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
     const mv = map[e.key];
     if (!mv) return;
     e.preventDefault();
-    const d = c.dir === 'h' ? mv[1] : mv[0];
-    if (!d) return;
-    const [lo, hi] = rangeOf(ST.cars, ST.state, ST.size, gridOf(ST.cars, ST.state, ST.size), ST.sel);
-    const nv = ST.state[ST.sel] + d;
-    if (nv < lo || nv > hi) return;
-    const before = ST.state.slice();
-    moveCarTo(ST.sel, nv);
+    if (ST.cars[ST.sel].fixed) return;
+    const [r, c] = ST.state[ST.sel];
+    const nr = r + mv[0], nc = c + mv[1];
+    const g = gridOf(ST.cars, ST.state, ST.size);
+    if (!okPos(ST.cars[ST.sel], g, ST.sel, ST.size, nr, nc)) return;
+    const before = cp(ST.state);
+    setPos(ST.sel, [nr, nc]);
     commitMove(before);
   });
 
@@ -885,7 +939,7 @@ function undo() {
   refreshAll();
 }
 function resetLevel() {
-  ST.state = ST.start.slice();
+  ST.state = cp(ST.start);
   ST.history = []; ST.moves = 0; ST.sel = null; ST.won = false;
   $('#msg').textContent = ''; $('#msg').className = 'msg';
   $('#btn-next').disabled = true;
@@ -893,14 +947,16 @@ function resetLevel() {
 }
 function hint() {
   if (ST.won) return;
-  const path = solve(ST.cars, ST.size, ST.state, 120000);
-  if (!path || !path.length) { $('#msg').textContent = 'No hay pista disponible.'; return; }
+  const path = solve(ST.cars, ST.size, ST.exitRow, ST.state, 120000);
+  if (!path) { $('#msg').textContent = 'No hay pista disponible.'; return; }
+  if (!path.length) return;
   ST.hints++;
   const m = path[0];
   const c = ST.cars[m.i];
-  const dist = m.to - ST.state[m.i];
-  const dir = c.dir === 'h' ? (dist > 0 ? 'derecha' : 'izquierda') : (dist > 0 ? 'abajo' : 'arriba');
-  const n = Math.abs(dist);
+  const [r0, c0] = ST.state[m.i];
+  const dr = m.r - r0, dc = m.c - c0;
+  const dir = dr !== 0 ? (dr > 0 ? 'abajo' : 'arriba') : (dc > 0 ? 'derecha' : 'izquierda');
+  const n = Math.abs(dr || dc);
   const label = c.target ? 'ROJO' : String(m.i);
   $('#msg').textContent = `Pista: mueve el vehículo ${label} ${n} ${n === 1 ? 'casilla' : 'casillas'} hacia la ${dir}.`;
   $('#msg').className = 'msg';
@@ -913,8 +969,9 @@ function loadLevel(idx) {
   const lv = getLevel(idx);
   ST.cars = lv.cars;
   ST.size = lv.size;
-  ST.start = lv.start.slice();
-  ST.state = lv.start.slice();
+  ST.exitRow = lv.exitRow;
+  ST.start = cp(lv.start);
+  ST.state = cp(lv.start);
   ST.history = []; ST.moves = 0; ST.sel = null; ST.won = false;
   ST.levelStart = Date.now();
   $('#msg').textContent = ''; $('#msg').className = 'msg';
@@ -953,7 +1010,8 @@ function onWin() {
   ST.times.push(secs);
   ST.solvedCount++;
   const lv = ST.levels[ST.level];
-  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos (${secs} s). Mínimo posible: ${lv.optimal}.`;
+  const opt = lv.optimal != null ? ` Mínimo posible: ${lv.optimal}.` : '';
+  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos (${secs} s).${opt}`;
   $('#msg').className = 'msg ok';
   $('#btn-next').disabled = false;
   $('#btn-next').focus();
