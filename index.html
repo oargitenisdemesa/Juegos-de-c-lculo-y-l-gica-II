@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#aparcar .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+#aparcar .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
+#aparcar .pad span{visibility:hidden}
+#aparcar .car.target{background:#dc2626}
+</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Lógica y cálculo</title>
 <meta name="claude:search" content="Dos juegos de nivel fácil en español. Caballeros y escuderos: deducir quién dice la verdad a partir de frases, unos 60 minutos. Cadena de cálculos: operaciones con dos huecos que hay que adivinar, números u operadores, unos 60 minutos. Con tiempos y resultados.">
@@ -172,50 +176,36 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <details class="howto">
   <summary>Cómo se juega</summary>
   <ol>
-    <li>El tablero es una cuadrícula de 7 × 7 u 8 × 8, con varios vehículos de 2 o 3 casillas.</li>
-    <li>Tu objetivo es sacar el coche <b>rojo</b> por la salida verde, a la derecha del tablero.</li>
-    <li>Arrastra cada vehículo en la dirección en la que va, horizontal o vertical. También puedes seleccionarlo y usar las flechas del teclado.</li>
-    <li>Un vehículo no puede pasar por encima de otro. Tienes que mover los demás para dejar libre el camino.</li>
-    <li>Cuando el coche rojo salga del tablero, el nivel estará superado. Hay 10 niveles en cada partida.</li>
+    <li>Tu objetivo es llevar el coche <b>rojo</b> hasta el borde derecho del tablero, en su fila de salida verde.</li>
+    <li>Pulsa un vehículo para seleccionarlo. Después muévelo con las flechas de la pantalla, con las flechas del teclado o arrastrándolo.</li>
+    <li>Cada vehículo se mueve <b>en horizontal y en vertical</b>, una casilla cada vez. Ningún vehículo puede atravesar a otro ni salirse del tablero.</li>
+    <li>Usa Deshacer para volver atrás y Reiniciar nivel para empezar de nuevo. La Pista indica el siguiente movimiento, pero cuenta como ayuda en el resultado.</li>
+    <li>Hay 10 niveles. El tiempo cuenta desde la primera jugada hasta el último nivel.</li>
   </ol>
-  <p>Usa Deshacer para volver atrás, Reiniciar nivel para empezar de nuevo y Pista si te atascas. La pista indica el siguiente movimiento, pero cuenta como ayuda usada en el resultado final.</p>
 </details>
-<div class="tabs" role="group" aria-label="Opciones de juego">
-  <button id="btn-new" class="primary">Nueva partida</button>
+
+<div class="tools" role="group" aria-label="Opciones">
   <button id="btn-undo">Deshacer</button>
   <button id="btn-reset">Reiniciar nivel</button>
   <button id="btn-hint">Pista</button>
+  <button id="btn-new">Nueva partida</button>
 </div>
 
-<div class="opts">
-  <label>Tamaño:
-    <select id="size">
-      <option value="7" selected>7 × 7 (difícil)</option>
-      <option value="8">8 × 8 (muy difícil)</option>
-    </select>
-  </label>
-  <label>Tema:
-    <select id="theme-pick">
-      <option value="rand">Aleatorio</option>
-      <option value="pocos">Pocos coches</option>
-      <option value="atasco">Atasco</option>
-      <option value="camion">Con camión</option>
-    </select>
-  </label>
-  <label><input type="checkbox" id="sound-toggle"> Sonido</label>
+<div class="bar"><span id="prog"></span><span id="timer">0:00</span></div>
+<div id="board" role="application" aria-label="Tablero de aparcamiento"></div>
+<div class="pad">
+  <span></span><button type="button" data-d="-1,0" aria-label="Arriba">↑</button><span></span>
+  <button type="button" data-d="0,-1" aria-label="Izquierda">←</button>
+  <button type="button" data-d="1,0" aria-label="Abajo">↓</button>
+  <button type="button" data-d="0,1" aria-label="Derecha">→</button>
 </div>
-
-<p class="muted"><b>Objetivo:</b> saca el coche <b>ROJO</b> por la salida verde (a la derecha del tablero). Arrastra cada vehículo en la dirección en la que va (horizontal o vertical). No puedes pasar por encima de otro vehículo. Cada número identifica un vehículo; el rojo es el que debes sacar.</p>
-<div class="bar"><span id="prog">Nivel 1 de 10</span><span id="timer">0:00</span></div>
-<div class="board-wrap"><div id="board" role="application" aria-label="Tablero de aparcamiento"></div></div>
 <p id="msg" class="msg" aria-live="polite"></p>
-
-<div class="row">
-  <button id="btn-prev" disabled>Anterior</button>
-  <button id="btn-next" disabled>Siguiente</button>
+<div class="tools" style="justify-content:center">
+  <button id="btn-next" class="primary" disabled>Siguiente</button>
 </div>
-
 <div id="end" class="card end" hidden></div>
+
+
 </section>
 <style>
 #reglas .rg-hint{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;text-wrap:pretty}
@@ -859,406 +849,6 @@ lgNew();
 caNew();
 lpNew();
 
-/* ---------- Aparcar el coche (aislado) ---------- */
-(() => {
-
-/* ---------- Utilidades ---------- */
-const $ = s => document.querySelector(s);
-const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const NLEVELS = 10;
-
-/* ---------- Estado ---------- */
-// Cada vehículo: { id, r, c, len, dir: 'h'|'v', target?:bool, color }
-const ST = {
-  level: 0, levels: [], cars: [], history: [], sel: null,
-  moves: 0, t0: null, finished: false, solvedCount: 0, times: [], hints: 0, levelStart: null
-};
-
-/* ---------- Generador de niveles ---------- */
-// Crea un tablero resoluble partiendo del estado resuelto y haciendo movimientos aleatorios inversos.
-function buildLevel(size, theme) {
-  const exitRow = Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const cars = [{ id: 'T', r: exitRow, c: 0, len: 2, dir: 'h', target: true }];
-    const occ = Array.from({ length: size }, () => Array(size).fill(false));
-    occ[exitRow][0] = occ[exitRow][1] = true;
-    const big = size >= 8, extra = big ? 3 : size === 7 ? 1 : 0;
-    const nCars = theme === 'pocos' ? rint(5, 7) + extra : theme === 'atasco' ? rint(11, 14) + extra : rint(8, 11) + extra;
-    let placed = 0, tries = 0;
-    const addCar = (len, dir) => {
-      for (let t = 0; t < 200; t++) {
-        const r = dir === 'h' ? rint(0, size - 1) : rint(0, size - len);
-        const c = dir === 'h' ? rint(0, size - len) : rint(0, size - 1);
-        let ok = true;
-        for (let k = 0; k < len && ok; k++) {
-          const rr = dir === 'h' ? r : r + k, cc = dir === 'h' ? c + k : c;
-          if (occ[rr][cc]) ok = false;
-        }
-        if (!ok) continue;
-        for (let k = 0; k < len; k++) {
-          const rr = dir === 'h' ? r : r + k, cc = dir === 'h' ? c + k : c;
-          occ[rr][cc] = true;
-        }
-        cars.push({ id: 'C' + cars.length, r, c, len, dir });
-        return true;
-      }
-      return false;
-    };
-    if (theme === 'camion') addCar(3, rint(0, 1) ? 'h' : 'v');
-    while (placed < nCars && tries < 500) {
-      tries++;
-      const len = Math.random() < 0.75 ? 2 : 3;
-      const dir = Math.random() < 0.5 ? 'h' : 'v';
-      if (addCar(len, dir)) placed++;
-    }
-    // Ajuste: que el coche objetivo esté bloqueado por al menos un vehículo vertical.
-    const solvedBoard = cars.map(c => ({ ...c }));
-    const scrambled = scramble(solvedBoard, size, 250 + rint(0, 120));
-    if (!scrambled) continue;
-    if (isSolved(scrambled)) continue;
-    if (legalMoves(scrambled, size).some(m => scrambled[m.i].target)) continue;
-    return { size, cars: scrambled, optimal: null, theme: theme || 'rand' };
-  }
-  return null;
-}
-
-// Mezcla aplicando movimientos válidos (desordena el tablero resuelto).
-function scramble(cars, size, steps) {
-  let cur = cars;
-  for (let s = 0; s < steps; s++) {
-    const movs = legalMoves(cur, size);
-    if (!movs.length) break;
-    const m = movs[rint(0, movs.length - 1)];
-    cur = applyMove(cur, m.i, m.d);
-  }
-  return cur;
-}
-
-const occupied = (cars, size) => {
-  const g = Array.from({ length: size }, () => Array(size).fill(null));
-  cars.forEach((c, i) => {
-    for (let k = 0; k < c.len; k++) {
-      const r = c.dir === 'h' ? c.r : c.r + k, cc = c.dir === 'h' ? c.c + k : c.c;
-      g[r][cc] = i;
-    }
-  });
-  return g;
-};
-
-function legalMoves(cars, size) {
-  const g = occupied(cars, size), out = [];
-  cars.forEach((c, i) => {
-    const steps = c.dir === 'h' ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
-    for (const [dr, dc] of steps) {
-      let d = 0;
-      while (true) {
-        const nd = d + 1;
-        // Comprueba el nuevo extremo
-        const headR = c.dir === 'h' ? c.r : (dr > 0 ? c.r + c.len - 1 + nd - 1 : c.r - nd);
-        const headC = c.dir === 'h' ? (dc > 0 ? c.c + c.len - 1 + nd - 1 : c.c - nd) : c.c;
-        const rr = c.dir === 'h' ? c.r : (dr > 0 ? c.r + c.len - 1 + nd : c.r - nd);
-        const cc = c.dir === 'h' ? (dc > 0 ? c.c + c.len - 1 + nd : c.c - nd) : c.c;
-        if (rr < 0 || rr >= size || cc < 0 || cc >= size) break;
-        if (g[rr][cc] !== null && g[rr][cc] !== i) break;
-        d = nd;
-        out.push({ i, d: d * (dr + dc) });
-        if (out.length > 100000) return out;
-      }
-    }
-  });
-  return out;
-}
-
-function applyMove(cars, i, delta) {
-  const next = cars.map(c => ({ ...c }));
-  const c = next[i];
-  if (c.dir === 'h') c.c += delta; else c.r += delta;
-  return next;
-}
-
-const isSolved = cars => cars[0].c === 0 && cars[0].r === cars[0].r && cars[0].target
-  ? (cars.find(c => c.target).c >= ST_SIZE_GOAL(cars))
-  : false;
-let ST_SIZE = 6;
-function ST_SIZE_GOAL(cars) { return ST_SIZE - 2; }
-
-// BFS para encontrar la solución mínima (para validar dificultad y pistas).
-function solve(cars, size, limit, budgetMs = 700) {
-  const key = s => s.map(c => `${c.r},${c.c}`).join('|');
-  const start = cars.map(c => ({ ...c }));
-  const q = [{ st: start, path: [] }];
-  const seen = new Set([key(start)]);
-  const t0 = Date.now();
-  let head = 0;
-  while (head < q.length && seen.size < limit) {
-    if ((head & 255) === 0 && Date.now() - t0 > budgetMs) return null;
-    const { st, path } = q[head++];
-    if (st.find(c => c.target).c === size - 2) return path;
-    for (const m of legalMoves(st, size)) {
-      const nxt = applyMove(st, m.i, m.d);
-      const k = key(nxt);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      q.push({ st: nxt, path: [...path, { i: m.i, d: m.d }] });
-    }
-  }
-  return null;
-}
-
-/* ---------- Pintado ---------- */
-function render() {
-  const b = $('#board');
-  const size = ST.size;
-  b.innerHTML = '';
-  b.style.setProperty('--n', size);
-  const cell = 100 / size;
-  ST.cars.forEach((c, i) => {
-    const el = document.createElement('div');
-    el.className = `car ${c.dir}` + (c.target ? ' target' : ` c${(i % 8)}`) + (ST.sel === i ? ' sel' : '');
-    el.dataset.i = i;
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-label', c.target ? 'Coche rojo objetivo' : `Vehículo ${i}`);
-    el.style.left = (c.dir === 'h' ? c.c : c.c) * cell + '%';
-    el.style.top = (c.r) * cell + '%';
-    if (c.dir === 'h') {
-      el.style.width = (c.len * cell) + '%';
-      el.style.height = cell + '%';
-    } else {
-      el.style.width = cell + '%';
-      el.style.height = (c.len * cell) + '%';
-    }
-    el.style.padding = '4px';
-    const w = document.createElement('div');
-    w.className = 'win';
-    el.appendChild(w);
-    const lb = document.createElement('span');
-    lb.textContent = c.target ? 'ROJO' : String(i);
-    el.appendChild(lb);
-    b.appendChild(el);
-  });
-  // Salida (lado derecho de la fila del coche objetivo)
-  const ex = document.createElement('div');
-  ex.id = 'exit';
-  const t = ST.cars.find(c => c.target);
-  ex.style.left = 'calc(100% + 4px)';
-  ex.style.top = (t.r * cell) + '%';
-  ex.style.width = '14px';
-  ex.style.height = cell + '%';
-  b.appendChild(ex);
-  $('#prog').textContent = `Nivel ${ST.level + 1} de ${NLEVELS}`;
-  $('#btn-undo').disabled = ST.history.length === 0;
-  $('#btn-prev').disabled = ST.level === 0;
-}
-
-/* ---------- Interacción ---------- */
-function tryMove(i, delta) {
-  const c = ST.cars[i];
-  const next = applyMove(ST.cars, i, delta);
-  const g = occupied(ST.cars, ST.size);
-  const nc = next[i];
-  // Comprobar que el tramo recorrido está libre
-  const dir = Math.sign(delta);
-  for (let s = 1; s <= Math.abs(delta); s++) {
-    const off = dir * s;
-    const cells = [];
-    for (let k = 0; k < c.len; k++) {
-      const r = c.dir === 'h' ? c.r : c.r + k + (c.dir === 'v' ? 0 : 0);
-      const cc = c.dir === 'h' ? c.c + k : c.c;
-      cells.push([r, cc]);
-    }
-    // Celdas nuevas que ocupa tras el paso s
-    const newCells = [];
-    for (let k = 0; k < c.len; k++) {
-      const rr = c.dir === 'h' ? c.r : c.r + k + off;
-      const cc = c.dir === 'h' ? c.c + k + off : c.c;
-      newCells.push([rr, cc]);
-    }
-    for (const [rr, cc] of newCells) {
-      if (rr < 0 || rr >= ST.size || cc < 0 || cc >= ST.size) return false;
-      const occ = g[rr][cc];
-      if (occ !== null && occ !== i) return false;
-    }
-  }
-  ST.history.push(ST.cars.map(x => ({ ...x })));
-  ST.cars = next;
-  ST.moves++;
-  playTick();
-  render();
-  if (isWin()) onWin();
-  return true;
-}
-
-function isWin() {
-  const t = ST.cars.find(c => c.target);
-  return t.c + t.len >= ST.size; // Ha salido por el borde
-}
-
-function onWin() {
-  ST.finished = false;
-  const secs = Math.round((Date.now() - ST.levelStart) / 1000);
-  ST.times.push(secs);
-  ST.solvedCount++;
-  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos (${secs} s)!`;
-  $('#msg').className = 'msg ok';
-  $('#btn-next').disabled = false;
-  if (ST.level + 1 >= NLEVELS) setTimeout(finish, 400);
-}
-
-function bindBoard() {
-  const b = $('#board');
-  let drag = null;
-  b.addEventListener('pointerdown', e => {
-    const el = e.target.closest('.car');
-    if (!el) return;
-    const i = +el.dataset.i;
-    ST.sel = i;
-    const c = ST.cars[i];
-    const rect = b.getBoundingClientRect();
-    const cell = rect.width / ST.size;
-    drag = { i, x: e.clientX, y: e.clientY, cell, acc: 0 };
-    render();
-    el.setPointerCapture && el.setPointerCapture(e.pointerId);
-  });
-  b.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const c = ST.cars[drag.i];
-    const along = c.dir === 'h' ? e.clientX - drag.x : e.clientY - drag.y;
-    const steps = Math.trunc(along / drag.cell);
-    const diff = steps - drag.acc;
-    if (diff !== 0) {
-      const ok = tryMove(drag.i, diff);
-      if (ok) drag.acc = steps;
-    }
-  });
-  const end = () => { drag = null; };
-  b.addEventListener('pointerup', end);
-  b.addEventListener('pointercancel', end);
-  // Teclado
-  b.addEventListener('keydown', e => {
-    if (ST.sel === null) return;
-    const c = ST.cars[ST.sel];
-    const map = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
-    const mv = map[e.key];
-    if (!mv) return;
-    e.preventDefault();
-    const d = c.dir === 'h' ? mv[1] : mv[0];
-    if (d) tryMove(ST.sel, d);
-  });
-  b.addEventListener('click', e => {
-    const el = e.target.closest('.car');
-    if (el) { ST.sel = +el.dataset.i; render(); }
-  });
-}
-
-/* ---------- Controles ---------- */
-function undo() {
-  if (!ST.history.length) return;
-  ST.cars = ST.history.pop();
-  ST.moves = Math.max(0, ST.moves - 1);
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  render();
-}
-function resetLevel() {
-  ST.cars = ST.levels[ST.level].cars.map(c => ({ ...c }));
-  ST.history = []; ST.moves = 0; ST.sel = null; ST.levelStart = Date.now();
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  $('#btn-next').disabled = true;
-  render();
-}
-function hint() {
-  const lv = ST.levels[ST.level];
-  const sol = solve(ST.cars, ST.size, 30000);
-  if (!sol || !sol.length) { $('#msg').textContent = 'No he podido calcular una pista ahora. Prueba a mover una pieza y vuelve a pedirla.'; return; }
-  ST.hints++;
-  const m = sol[0];
-  const car = ST.cars[m.i];
-  const dir = car.dir === 'h' ? (m.d > 0 ? 'derecha' : 'izquierda') : (m.d > 0 ? 'abajo' : 'arriba');
-  const n = Math.abs(m.d);
-  $('#msg').textContent = `Pista: mueve el vehículo seleccionado ${n} ${n === 1 ? 'casilla' : 'casillas'} hacia la ${dir}.`;
-  $('#msg').className = 'msg';
-  ST.sel = m.i; render();
-}
-
-function loadLevel(idx) {
-  ST.level = idx;
-  ST.cars = ST.levels[idx].cars.map(c => ({ ...c }));
-  ST.size = ST.levels[idx].size;
-  ST.history = []; ST.moves = 0; ST.sel = null;
-  ST.levelStart = ST.levelStart || Date.now();
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  $('#btn-next').disabled = true;
-  $('#btn-next').textContent = idx + 1 < NLEVELS ? 'Siguiente' : 'Ver resultado';
-  $('#end').hidden = true;
-  render();
-}
-
-function newGame() {
-  const size = +$('#size').value;
-  const theme = $('#theme-pick').value === 'rand' ? ['rand', 'pocos', 'atasco', 'camion'][rint(0, 3)] : $('#theme-pick').value;
-  ST.levels = [];
-  for (let k = 0; k < 200 && ST.levels.length < NLEVELS; k++) {
-    const lv = buildLevel(size, theme);
-    if (lv) ST.levels.push(lv);
-  }
-  for (let k = 0; ST.levels.length < NLEVELS && k < 50; k++) { const lv = buildLevel(size, 'rand'); if (lv) ST.levels.push(lv); }
-  if (!ST.levels.length) { $('#msg').textContent = 'No se pudo generar el juego. Pulsa Nueva partida.'; return; }
-  while (ST.levels.length < NLEVELS) ST.levels.push(ST.levels[ST.levels.length - 1]);
-  ST.solvedCount = 0; ST.times = []; ST.hints = 0; ST.finished = false;
-  ST.t0 = Date.now(); ST.levelStart = Date.now();
-  loadLevel(0);
-}
-
-$('#btn-new').onclick = newGame;
-$('#btn-undo').onclick = undo;
-$('#btn-reset').onclick = resetLevel;
-$('#btn-hint').onclick = hint;
-$('#btn-prev').onclick = () => { if (ST.level > 0) loadLevel(ST.level - 1); };
-$('#btn-next').onclick = () => {
-  if (ST.level + 1 >= NLEVELS) finish();
-  else { ST.levelStart = Date.now(); loadLevel(ST.level + 1); }
-};
-
-function finish() {
-  ST.finished = true;
-  const total = Math.round((Date.now() - ST.t0) / 1000);
-  $('#board').style.display = 'none';
-  $('#btn-next').disabled = true;
-  $('#timer').textContent = fmt(total);
-  $('#prog').textContent = 'Terminado';
-  const avg = ST.times.length ? Math.round(ST.times.reduce((a, b) => a + b, 0) / ST.times.length) : 0;
-  const end = $('#end');
-  end.hidden = false;
-  end.innerHTML =
-    `<h2>Resultado</h2>` +
-    `<p>Has superado ${ST.solvedCount} de ${NLEVELS} niveles en ${fmt(total)}.</p>` +
-    `<p class="muted">Tiempo medio por nivel: ${fmt(avg)}. Pistas usadas: ${ST.hints}.</p>` +
-    `<div class="row"><button id="again" class="primary">Jugar otra vez</button></div>`;
-  $('#again').onclick = () => { $('#board').style.display = ''; newGame(); };
-}
-
-/* ---------- Temporizador y sonido ---------- */
-setInterval(() => {
-  if (ST.t0 && !ST.finished) $('#timer').textContent = fmt(Math.round((Date.now() - ST.t0) / 1000));
-}, 1000);
-
-let audioCtx = null;
-function playTick() {
-  if (!$('#sound-toggle').checked) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = 520; g.gain.value = 0.05;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.05);
-  } catch (_) {}
-}
-
-bindBoard();
-newGame();
-
-})();
 </script>
 
 <script>
@@ -1842,6 +1432,237 @@ SM.start();
 raysStart();
 HX.start();
 RZ.start();
+})();
+</script>
+<script>
+(() => {
+
+const LEVELS = [{"size": 7, "exitRow": 3, "cars": [{"r": 4, "c": 5, "len": 2, "dir": "h"}, {"r": 4, "c": 2, "len": 2, "dir": "v"}, {"r": 1, "c": 0, "len": 2, "dir": "v"}, {"r": 0, "c": 1, "len": 2, "dir": "h"}, {"r": 3, "c": 0, "len": 2, "dir": "v"}, {"r": 1, "c": 1, "len": 3, "dir": "v"}, {"r": 1, "c": 3, "len": 3, "dir": "v"}, {"r": 4, "c": 1, "len": 2, "dir": "v"}, {"r": 0, "c": 4, "len": 2, "dir": "v"}, {"r": 5, "c": 4, "len": 3, "dir": "h"}], "solution": [[0, -1, 0], [1, 0, 1], [0, 1, 0], [6, 0, -1], [0, 0, -1], [3, 0, -1], [4, 1, 0], [2, 1, 0], [9, 1, 0], [9, 0, -1], [7, 1, 0], [9, 0, -1], [0, -1, 0], [0, 0, 1], [7, -1, 0], [6, -1, 0], [7, 1, 0]]}, {"size": 7, "exitRow": 3, "cars": [{"r": 2, "c": 5, "len": 2, "dir": "h"}, {"r": 2, "c": 1, "len": 3, "dir": "v"}, {"r": 2, "c": 4, "len": 3, "dir": "v"}, {"r": 4, "c": 2, "len": 2, "dir": "h"}, {"r": 2, "c": 0, "len": 2, "dir": "v"}, {"r": 0, "c": 4, "len": 2, "dir": "h"}, {"r": 1, "c": 2, "len": 2, "dir": "v"}, {"r": 5, "c": 0, "len": 2, "dir": "h"}, {"r": 5, "c": 5, "len": 2, "dir": "h"}, {"r": 6, "c": 2, "len": 2, "dir": "h"}, {"r": 6, "c": 4, "len": 2, "dir": "h"}], "solution": [[4, 1, 0], [0, -1, 0], [8, -1, 0], [8, -1, 0], [6, -1, 0], [0, 1, 0], [1, -1, 0], [5, 1, 0], [5, 0, -1], [8, 1, 0], [6, 1, 0], [6, 1, 0], [1, 1, 0], [6, -1, 0], [0, 1, 0], [3, 1, 0], [9, 0, -1], [10, 0, -1], [9, 0, -1], [6, 1, 0]]}, {"size": 7, "exitRow": 3, "cars": [{"r": 4, "c": 5, "len": 2, "dir": "h"}, {"r": 4, "c": 3, "len": 2, "dir": "v"}, {"r": 4, "c": 2, "len": 3, "dir": "v"}, {"r": 2, "c": 0, "len": 2, "dir": "h"}, {"r": 6, "c": 0, "len": 2, "dir": "h"}, {"r": 3, "c": 1, "len": 2, "dir": "v"}, {"r": 6, "c": 5, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 2, "dir": "h"}, {"r": 3, "c": 2, "len": 3, "dir": "h"}, {"r": 5, "c": 5, "len": 2, "dir": "h"}, {"r": 6, "c": 3, "len": 2, "dir": "h"}], "solution": [[0, -1, 0], [5, 1, 0], [7, 0, -1], [7, 0, -1], [5, -1, 0], [7, 0, 1], [9, 0, -1], [9, -1, 0], [4, -1, 0], [8, -1, 0], [6, -1, 0], [8, 0, 1], [3, -1, 0], [2, -1, 0], [8, 0, 1], [3, 0, 1], [4, 1, 0], [6, 0, -1], [7, 0, 1], [7, 0, 1], [3, 0, -1], [5, 1, 0], [4, 0, 1]]}, {"size": 7, "exitRow": 3, "cars": [{"r": 3, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 2, "dir": "v"}, {"r": 2, "c": 2, "len": 2, "dir": "v"}, {"r": 5, "c": 4, "len": 2, "dir": "v"}, {"r": 0, "c": 0, "len": 3, "dir": "v"}, {"r": 2, "c": 1, "len": 3, "dir": "v"}, {"r": 5, "c": 2, "len": 2, "dir": "h"}, {"r": 5, "c": 0, "len": 2, "dir": "v"}, {"r": 1, "c": 6, "len": 3, "dir": "v"}, {"r": 1, "c": 1, "len": 2, "dir": "h"}, {"r": 2, "c": 3, "len": 3, "dir": "v"}, {"r": 0, "c": 4, "len": 2, "dir": "v"}], "solution": [[3, -1, 0], [11, 1, 0], [8, -1, 0], [2, 1, 0], [8, 0, -1], [2, -1, 0], [6, 1, 0], [3, 0, 1], [4, 1, 0], [9, -1, 0], [6, -1, 0], [5, 1, 0], [5, 1, 0], [9, 1, 0], [2, 0, -1], [0, 0, 1], [6, 0, 1], [7, -1, 0], [3, 0, 1], [6, 0, -1], [7, 1, 0], [2, 0, 1], [4, -1, 0], [11, -1, 0]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 2, "c": 6, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 2, "dir": "v"}, {"r": 7, "c": 6, "len": 2, "dir": "h"}, {"r": 3, "c": 7, "len": 2, "dir": "v"}, {"r": 4, "c": 1, "len": 2, "dir": "h"}, {"r": 0, "c": 6, "len": 2, "dir": "h"}, {"r": 5, "c": 2, "len": 3, "dir": "h"}, {"r": 4, "c": 6, "len": 3, "dir": "v"}, {"r": 5, "c": 1, "len": 2, "dir": "v"}, {"r": 6, "c": 5, "len": 2, "dir": "v"}, {"r": 2, "c": 2, "len": 2, "dir": "h"}, {"r": 2, "c": 0, "len": 3, "dir": "v"}, {"r": 1, "c": 6, "len": 2, "dir": "h"}], "solution": [[10, 0, -1], [9, -1, 0], [10, 1, 0], [10, 0, 1], [12, 0, -1], [8, 0, -1], [7, -1, 0], [9, 1, 0], [8, 1, 0], [4, 0, 1], [8, 0, 1], [6, 1, 0], [11, 0, 1], [6, 1, 0], [4, 1, 0], [11, -1, 0], [7, 1, 0], [9, -1, 0], [4, 0, 1], [1, 0, 1], [3, 1, 0], [9, 1, 0], [0, 1, 0], [11, -1, 0], [8, -1, 0], [4, -1, 0], [3, 1, 0], [6, 0, -1], [11, 1, 0], [4, 0, -1], [1, 0, -1], [4, 0, 1], [8, 0, 1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 4, "c": 6, "len": 2, "dir": "h"}, {"r": 6, "c": 5, "len": 2, "dir": "v"}, {"r": 6, "c": 7, "len": 2, "dir": "v"}, {"r": 0, "c": 7, "len": 2, "dir": "v"}, {"r": 3, "c": 2, "len": 3, "dir": "v"}, {"r": 0, "c": 2, "len": 2, "dir": "h"}, {"r": 2, "c": 1, "len": 2, "dir": "h"}, {"r": 4, "c": 0, "len": 2, "dir": "v"}, {"r": 2, "c": 5, "len": 3, "dir": "v"}, {"r": 1, "c": 3, "len": 2, "dir": "h"}, {"r": 6, "c": 0, "len": 3, "dir": "h"}, {"r": 4, "c": 4, "len": 3, "dir": "v"}, {"r": 2, "c": 6, "len": 2, "dir": "h"}], "solution": [[2, -1, 0], [9, 0, 1], [8, 1, 0], [12, 1, 0], [2, 0, -1], [6, 0, -1], [9, -1, 0], [2, 0, 1], [5, 0, -1], [9, 0, -1], [10, 1, 0], [11, -1, 0], [2, 0, -1], [3, 0, -1], [9, 1, 0], [3, 1, 0], [6, 1, 0], [9, 1, 0], [2, 1, 0], [3, -1, 0], [7, 1, 0], [7, 0, 1], [2, -1, 0], [9, 0, -1], [3, 0, -1], [5, 0, 1], [1, 0, -1], [4, 1, 0], [5, 1, 0], [3, 0, 1], [12, -1, 0], [0, -1, 0], [5, -1, 0], [7, 0, -1], [4, 0, -1], [12, 0, -1], [2, 0, 1], [11, -1, 0], [9, 0, -1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 4, "c": 6, "len": 2, "dir": "h"}, {"r": 2, "c": 6, "len": 2, "dir": "h"}, {"r": 0, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 0, "len": 3, "dir": "v"}, {"r": 2, "c": 4, "len": 2, "dir": "h"}, {"r": 7, "c": 6, "len": 2, "dir": "h"}, {"r": 3, "c": 1, "len": 2, "dir": "v"}, {"r": 2, "c": 2, "len": 2, "dir": "h"}, {"r": 3, "c": 2, "len": 2, "dir": "h"}, {"r": 5, "c": 6, "len": 2, "dir": "v"}, {"r": 3, "c": 0, "len": 2, "dir": "v"}, {"r": 1, "c": 3, "len": 2, "dir": "h"}, {"r": 1, "c": 6, "len": 2, "dir": "h"}, {"r": 7, "c": 3, "len": 2, "dir": "h"}], "solution": [[6, -1, 0], [13, 0, 1], [2, 0, 1], [6, -1, 0], [11, -1, 0], [11, 0, -1], [8, 0, -1], [0, -1, 0], [13, 0, -1], [13, -1, 0], [10, 1, 0], [4, 1, 0], [8, 0, 1], [7, 0, 1], [11, 0, 1], [12, 0, -1], [11, 1, 0], [8, 1, 0], [13, -1, 0], [13, 0, 1], [5, 0, -1], [8, 1, 0], [10, 1, 0], [6, 1, 0], [10, -1, 0], [2, 0, 1], [3, 1, 0], [12, 0, 1], [8, -1, 0], [8, 0, 1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 3, "c": 5, "len": 2, "dir": "h"}, {"r": 7, "c": 5, "len": 2, "dir": "h"}, {"r": 1, "c": 1, "len": 2, "dir": "v"}, {"r": 1, "c": 2, "len": 2, "dir": "h"}, {"r": 2, "c": 6, "len": 2, "dir": "h"}, {"r": 4, "c": 6, "len": 2, "dir": "v"}, {"r": 4, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 1, "len": 2, "dir": "h"}, {"r": 7, "c": 0, "len": 3, "dir": "h"}, {"r": 5, "c": 3, "len": 3, "dir": "v"}, {"r": 5, "c": 7, "len": 2, "dir": "v"}, {"r": 5, "c": 0, "len": 2, "dir": "h"}, {"r": 1, "c": 0, "len": 3, "dir": "v"}, {"r": 3, "c": 2, "len": 2, "dir": "h"}], "solution": [[5, 1, 0], [11, -1, 0], [1, 0, 1], [8, -1, 0], [5, 0, -1], [11, 1, 0], [8, 1, 0], [13, 1, 0], [11, -1, 0], [0, 0, 1], [5, 0, -1], [7, 0, -1], [11, 1, 0], [11, 0, 1], [6, 0, 1], [7, 0, 1], [6, 0, 1], [11, 0, -1], [4, 0, -1], [5, 1, 0], [10, 0, -1], [3, 0, 1], [13, 0, 1], [1, 0, -1], [12, -1, 0], [3, 1, 0], [2, 1, 0], [3, -1, 0]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 2, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 3, "dir": "v"}, {"r": 4, "c": 7, "len": 3, "dir": "v"}, {"r": 0, "c": 6, "len": 3, "dir": "v"}, {"r": 0, "c": 0, "len": 3, "dir": "h"}, {"r": 5, "c": 5, "len": 2, "dir": "v"}, {"r": 3, "c": 4, "len": 2, "dir": "v"}, {"r": 3, "c": 5, "len": 2, "dir": "h"}, {"r": 7, "c": 0, "len": 2, "dir": "h"}, {"r": 1, "c": 4, "len": 2, "dir": "h"}, {"r": 5, "c": 1, "len": 2, "dir": "v"}, {"r": 7, "c": 2, "len": 3, "dir": "h"}, {"r": 5, "c": 2, "len": 3, "dir": "h"}, {"r": 4, "c": 6, "len": 3, "dir": "v"}, {"r": 1, "c": 7, "len": 2, "dir": "v"}], "solution": [[10, 0, -1], [14, -1, 0], [2, -1, 0], [2, -1, 0], [13, 1, 0], [12, 0, -1], [6, 1, 0], [1, 1, 0], [7, 1, 0], [0, 1, 0], [9, -1, 0], [4, 1, 0], [2, 1, 0], [0, 0, 1], [2, 1, 0], [6, -1, 0], [10, -1, 0], [1, 1, 0], [11, 0, 1], [2, -1, 0], [2, -1, 0], [11, 0, -1], [1, 0, -1], [2, 1, 0], [12, 1, 0], [10, -1, 0], [11, 0, 1], [1, 0, -1], [6, -1, 0], [6, 0, -1], [2, 1, 0], [12, -1, 0], [6, 1, 0], [9, 0, -1], [8, 0, 1], [12, 0, 1], [7, 0, -1], [3, 0, -1], [12, 1, 0], [4, 0, 1], [6, -1, 0], [3, 0, 1], [2, 1, 0], [12, -1, 0], [6, 0, 1], [1, 1, 0], [10, -1, 0], [0, 0, 1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 2, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 2, "len": 3, "dir": "v"}, {"r": 1, "c": 4, "len": 3, "dir": "h"}, {"r": 3, "c": 6, "len": 2, "dir": "v"}, {"r": 6, "c": 0, "len": 2, "dir": "h"}, {"r": 0, "c": 0, "len": 2, "dir": "h"}, {"r": 6, "c": 3, "len": 2, "dir": "v"}, {"r": 5, "c": 0, "len": 3, "dir": "h"}, {"r": 5, "c": 5, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 3, "dir": "v"}, {"r": 4, "c": 1, "len": 3, "dir": "h"}, {"r": 6, "c": 4, "len": 2, "dir": "h"}, {"r": 2, "c": 0, "len": 3, "dir": "v"}, {"r": 0, "c": 4, "len": 2, "dir": "h"}, {"r": 7, "c": 6, "len": 2, "dir": "h"}], "solution": [[0, 0, 1], [1, 1, 0], [11, 1, 0], [3, 0, -1], [4, 1, 0], [6, -1, 0], [9, 1, 0], [6, 0, 1], [9, -1, 0], [4, 0, 1], [9, 1, 0], [4, -1, 0], [6, -1, 0], [4, 0, -1], [11, 0, -1], [6, 1, 0], [5, 0, 1], [14, 0, -1], [11, 0, -1], [6, 1, 0], [8, 1, 0], [13, 0, 1], [11, 0, -1], [3, 0, -1], [12, -1, 0], [0, 0, 1], [6, -1, 0], [3, -1, 0], [9, -1, 0], [13, 0, -1], [12, 0, 1], [11, 0, -1], [8, -1, 0], [0, 1, 0], [2, 0, 1], [6, 0, -1], [12, 0, -1], [2, 0, -1], [14, 0, 1], [4, 0, 1], [3, 1, 0]]}];
+const NLEVELS = LEVELS.length;
+const $ = s => document.querySelector(s);
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+const ST = { lv: 0, cars: [], start: [], path: [], made: [], sel: null, history: [], moves: 0,
+  t0: null, finished: false, hints: 0, levelResults: [], levelMoves: 0, hintUsed: false };
+
+function cellsOf(c, r = c.r, col = c.c) {
+  const out = [];
+  for (let k = 0; k < c.len; k++) out.push(c.dir === 'h' ? [r, col + k] : [r + k, col]);
+  return out;
+}
+function canPlace(cars, i, r, c) {
+  const size = LEVELS[ST.lv].size;
+  const car = cars[i];
+  for (const [rr, cc] of cellsOf(car, r, c)) {
+    if (rr < 0 || cc < 0 || rr >= size || cc >= size) return false;
+    for (let j = 0; j < cars.length; j++) {
+      if (j === i) continue;
+      if (cellsOf(cars[j]).some(([a, b]) => a === rr && b === cc)) return false;
+    }
+  }
+  return true;
+}
+function isWin(cars) {
+  const t = cars[0], size = LEVELS[ST.lv].size;
+  return t.r === ST.exitRow && t.c + t.len === size;
+}
+
+function load(i) {
+  ST.lv = i;
+  const lvl = LEVELS[i];
+  ST.cars = lvl.cars.map(c => ({ ...c }));
+  ST.start = lvl.cars.map(c => ({ ...c }));
+  ST.exitRow = lvl.exitRow;
+  ST.path = lvl.solution;
+  ST.history = [];
+  ST.made = [];
+  ST.moves = 0;
+  ST.sel = null;
+  ST.hintUsed = false;
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  $('#btn-next').disabled = true;
+  $('#btn-next').textContent = i + 1 < NLEVELS ? 'Siguiente' : 'Ver resultado';
+  $('#end').hidden = true;
+  if (!ST.t0) ST.t0 = Date.now();
+  render();
+}
+
+function render() {
+  const lvl = LEVELS[ST.lv], size = lvl.size, cell = 100 / size;
+  const b = $('#board');
+  b.innerHTML = '';
+  ST.cars.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'car' + (i === 0 ? ' target' : ` c${(i - 1) % 8}`) + (ST.sel === i ? ' sel' : '');
+    el.dataset.i = i;
+    el.style.left = (c.c * cell) + '%';
+    el.style.top = (c.r * cell) + '%';
+    el.style.width = (c.dir === 'h' ? c.len * cell : cell) + '%';
+    el.style.height = (c.dir === 'v' ? c.len * cell : cell) + '%';
+    el.textContent = i === 0 ? 'ROJO' : String(i);
+    el.setAttribute('aria-label', i === 0 ? 'Coche rojo' : `Vehículo ${i}`);
+    b.appendChild(el);
+  });
+  const ex = document.createElement('div');
+  ex.id = 'exit';
+  ex.style.left = 'calc(100% + 4px)';
+  ex.style.top = (ST.exitRow * cell) + '%';
+  ex.style.width = '14px';
+  ex.style.height = cell + '%';
+  b.appendChild(ex);
+  $('#prog').textContent = `Nivel ${ST.lv + 1} de ${NLEVELS} (${size}×${size})`;
+  $('#btn-undo').disabled = ST.history.length === 0;
+}
+
+function onPath() {
+  return ST.made.every((m, k) => ST.path[k] && ST.path[k][0] === m[0] && ST.path[k][1] === m[1] && ST.path[k][2] === m[2]);
+}
+function move(i, dr, dc) {
+  if (isWin(ST.cars)) return false;
+  const c = ST.cars[i];
+  const nr = c.r + dr, nc = c.c + dc;
+  if (!canPlace(ST.cars, i, nr, nc)) return false;
+  ST.history.push(ST.cars.map(x => ({ ...x })));
+  ST.made.push([i, dr, dc]);
+  ST.cars[i] = { ...c, r: nr, c: nc };
+  ST.moves++;
+  ST.sel = i;
+  render();
+  if (isWin(ST.cars)) onWin();
+  return true;
+}
+
+function onWin() {
+  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos!`;
+  $('#msg').className = 'msg ok';
+  ST.levelResults.push({ moves: ST.moves, hint: ST.hintUsed });
+  $('#btn-next').disabled = false;
+  ST.sel = null;
+  render();
+}
+
+function undo() {
+  if (!ST.history.length) return;
+  ST.cars = ST.history.pop();
+  ST.made.pop();
+  ST.moves = Math.max(0, ST.moves - 1);
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  $('#btn-next').disabled = true;
+  render();
+}
+
+function resetLevel() {
+  ST.cars = ST.start.map(c => ({ ...c }));
+  ST.history = []; ST.made = []; ST.moves = 0; ST.sel = null;
+  $('#msg').textContent = ''; $('#msg').className = 'msg';
+  $('#btn-next').disabled = true;
+  render();
+}
+
+function hint() {
+  // La pista sigue la solución guardada solo mientras el jugador vaya por ella.
+  if (!onPath()) {
+    $('#msg').textContent = 'Te has desviado de la solución guardada. Reinicia el nivel para ver la pista desde el principio.';
+    $('#msg').className = 'msg';
+    return;
+  }
+  const next = ST.path[ST.made.length];
+  if (!next) return;
+  ST.hints++;
+  ST.hintUsed = true;
+  const [i, dr, dc] = next;
+  const name = i === 0 ? 'el coche rojo' : `el vehículo ${i}`;
+  const dirTxt = dr === 0 ? (dc > 0 ? 'a la derecha' : 'a la izquierda') : (dr > 0 ? 'hacia abajo' : 'hacia arriba');
+  $('#msg').textContent = `Pista: mueve ${name} una casilla ${dirTxt}.`;
+  $('#msg').className = 'msg';
+  ST.sel = i;
+  render();
+}
+
+function step(dr, dc) {
+  if (ST.sel === null || isWin(ST.cars)) return;
+  move(ST.sel, dr, dc);
+}
+
+$('#board').addEventListener('click', e => {
+  const el = e.target.closest('.car');
+  if (!el) return;
+  ST.sel = +el.dataset.i;
+  render();
+});
+let drag = null;
+$('#board').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.car');
+  if (!el) return;
+  ST.sel = +el.dataset.i;
+  const size = $('#board').getBoundingClientRect().width / LEVELS[ST.lv].size;
+  drag = { i: ST.sel, x: e.clientX, y: e.clientY, cell: size, acc: { r: 0, c: 0 } };
+  render();
+});
+$('#board').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = Math.trunc((e.clientX - drag.x) / drag.cell);
+  const dy = Math.trunc((e.clientY - drag.y) / drag.cell);
+  const wantC = dx - drag.acc.c, wantR = dy - drag.acc.r;
+  // Una casilla por paso, en el eje dominante del arrastre.
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    if (wantC !== 0 && move(drag.i, 0, Math.sign(wantC))) drag.acc.c += Math.sign(wantC);
+  } else {
+    if (wantR !== 0 && move(drag.i, Math.sign(wantR), 0)) drag.acc.r += Math.sign(wantR);
+  }
+});
+const endDrag = () => { drag = null; };
+$('#board').addEventListener('pointerup', endDrag);
+$('#board').addEventListener('pointercancel', endDrag);
+
+document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => {
+  const [dr, dc] = b.dataset.d.split(',').map(Number);
+  step(dr, dc);
+}));
+document.addEventListener('keydown', e => {
+  if(document.getElementById('aparcar').hidden) return;
+  const map = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  if (map[e.key]) { e.preventDefault(); step(...map[e.key]); }
+});
+
+$('#btn-undo').onclick = undo;
+$('#btn-reset').onclick = resetLevel;
+$('#btn-hint').onclick = hint;
+$('#btn-next').onclick = () => {
+  if (ST.lv + 1 >= NLEVELS) finish();
+  else load(ST.lv + 1);
+};
+$('#btn-new').onclick = () => {
+  ST.levelResults = []; ST.hints = 0; ST.t0 = null; ST.finished = false;
+  $('#board').style.display = '';
+  load(0);
+};
+
+function finish() {
+  ST.finished = true;
+  const total = Math.round((Date.now() - ST.t0) / 1000);
+  $('#board').style.display = 'none';
+  $('#btn-next').disabled = true;
+  $('#timer').textContent = fmt(total);
+  $('#prog').textContent = 'Terminado';
+  const solved = ST.levelResults.length;
+  const avgMoves = solved ? Math.round(ST.levelResults.reduce((a, r) => a + r.moves, 0) / solved) : 0;
+  const end = $('#end');
+  end.hidden = false;
+  end.innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p class="sum">Has superado ${solved} de ${NLEVELS} niveles en ${fmt(total)}.</p>` +
+    `<p class="muted">Movimientos medios por nivel: ${avgMoves}. Pistas usadas: ${ST.hints}.</p>` +
+    `<div class="tools"><button class="primary" id="again">Jugar otra vez</button></div>`;
+  $('#again').onclick = () => { $('#btn-new').click(); };
+}
+
+setInterval(() => {
+  if (ST.t0 && !ST.finished) $('#timer').textContent = fmt(Math.round((Date.now() - ST.t0) / 1000));
+}, 1000);
+
+load(0);
+
 })();
 </script>
 </body></html>
