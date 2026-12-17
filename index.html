@@ -1567,18 +1567,26 @@ $('#sm-form').onsubmit = e => {
     $('#sm-fb').className = 'msg bad';
     return;
   }
-  let allOk = true;
+  // Se valora la suma, no las cifras guardadas: cualquier combinación correcta vale.
+  const digitAt = i => {
+    const inp = inputs.find(x => +x.dataset.h === i);
+    return inp ? +inp.value : it.flat[i];
+  };
+  const numAt = (from, len) => { let s = ''; for (let j = 0; j < len; j++) s += digitAt(from + j); return +s; };
+  const nA = it.A.length, nB = it.B.length, nS = it.S.length;
+  const aV = numAt(0, nA), bV = numAt(nA, nB), sV = numAt(nA + nB, nS);
+  const allOk = aV + bV === sV;
   inputs.forEach(inp => {
     const i = +inp.dataset.h;
-    const good = +inp.value === it.flat[i];
-    inp.classList.toggle('ok', good);
-    inp.classList.toggle('bad', !good);
+    inp.classList.toggle('ok', allOk || +inp.value === it.flat[i]);
+    inp.classList.toggle('bad', !allOk && +inp.value !== it.flat[i]);
     inp.disabled = true;
-    if (!good) allOk = false;
   });
   if (allOk) SM.ok++;
   const A = +it.A.join(''), B = +it.B.join(''), S = +it.S.join('');
-  $('#sm-fb').textContent = allOk ? `¡Correcto! ${A} + ${B} = ${S}` : `No es correcto. La suma era ${A} + ${B} = ${S}.`;
+  $('#sm-fb').textContent = allOk
+    ? `¡Correcto! ${aV} + ${bV} = ${sV}`
+    : `No es correcto. Tu suma: ${aV} + ${bV} = ${sV}. Una solución era: ${A} + ${B} = ${S}.`;
   $('#sm-fb').className = 'msg ' + (allOk ? 'ok' : 'bad');
   $('#sm-sub').hidden = true;
   $('#sm-next').hidden = false;
@@ -1589,10 +1597,11 @@ $('#sm-next').onclick = () => SM.advance();
 
 /* ===== 3. FLUJO DE LUZ ===== */
 const RAY_LEVELS = [
-  { rows: ['S.x..', '.....', '..E..'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 2 } },
-  { rows: ['S.x..', '.....', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
-  { rows: ['..E..', '.....', 'S.x..'], sol: { r: 2, c: 0 }, goal: { r: 0, c: 2 } },
-  { rows: ['S.x.#', '.#...', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } }
+  { rows: ['#xEx', 'S.xx', 'x.#.', '..#.'], sol: { r: 1, c: 0 }, goal: { r: 0, c: 2 } },
+  { rows: ['S.x..', '#...#', '....x', '.Exx.', '#x...'], sol: { r: 0, c: 0 }, goal: { r: 3, c: 1 } },
+  { rows: ['..x.E', '.xx..', 'x....', 'S.x..', '#x#..'], sol: { r: 3, c: 0 }, goal: { r: 0, c: 4 } },
+  { rows: ['.##x.', 'x#x.E', '.#...', 'S..x.', '...xx'], sol: { r: 3, c: 0 }, goal: { r: 1, c: 4 } },
+  { rows: ['.E##x', 'S..x.', '....x', '.....', '.x.x.'], sol: { r: 1, c: 0 }, goal: { r: 0, c: 1 } }
 ];
 const RY_DIRS = { R: [0, 1], L: [0, -1], D: [1, 0], U: [-1, 0] };
 const RY = { lv: 0, placed: {}, t0: null, finished: false };
