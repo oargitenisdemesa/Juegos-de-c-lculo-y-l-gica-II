@@ -1525,7 +1525,7 @@ function smGen() {
     const a = rint(10, 69), b = rint(10, 29);
     const A = String(a).split('').map(Number), B = String(b).split('').map(Number), S = String(a + b).split('').map(Number);
     const flat = [...A, ...B, ...S];
-    const hid = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, 3).sort((x, y) => x - y);
+    const hid = shuffle(flat.map((_, i) => i)).slice(0, 3).sort((x, y) => x - y);
     out.push({ A, B, S, flat, hidden: hid });
   }
   return out;
@@ -1589,10 +1589,10 @@ $('#sm-next').onclick = () => SM.advance();
 
 /* ===== 3. FLUJO DE LUZ ===== */
 const RAY_LEVELS = [
-  { rows: ['S.x.E', '.....', '.....'], sol: { r: 0, c: 0 }, goal: { r: 0, c: 4 } },
-  { rows: ['S...#', '..x..', '..#.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
-  { rows: ['S.#..', '.x.x.', '.#..E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
-  { rows: ['S.x..', '.#.x.', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } }
+  { rows: ['S.x..', '.....', '..E..'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 2 } },
+  { rows: ['S.x..', '.....', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
+  { rows: ['..E..', '.....', 'S.x..'], sol: { r: 2, c: 0 }, goal: { r: 0, c: 2 } },
+  { rows: ['S.x.#', '.#...', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } }
 ];
 const RY_DIRS = { R: [0, 1], L: [0, -1], D: [1, 0], U: [-1, 0] };
 const RY = { lv: 0, placed: {}, t0: null, finished: false };
