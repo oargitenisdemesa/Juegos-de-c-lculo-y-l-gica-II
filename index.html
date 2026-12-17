@@ -67,7 +67,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 <header>
   <h1>Lógica y cálculo</h1>
-  <p>Cuatro juegos de lógica y cálculo, cada uno en nivel fácil. El tiempo previsto es de unos 60 minutos para una persona con ritmo normal.</p>
+  <p>Nueve juegos de lógica y cálculo, cada uno en nivel fácil. El tiempo previsto es de unos 60 minutos para una persona con ritmo normal.</p>
 </header>
 
 <nav class="tabs" aria-label="Juegos">
@@ -76,6 +76,11 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="letras" aria-pressed="false">Letras y números</button>
   <button data-tab="aparcar" aria-pressed="false">Aparcar el coche</button>
   <button data-tab="reglas" aria-pressed="false">Reglas que mandan</button>
+  <button data-tab="ascensor" aria-pressed="false">Ascensor misterioso</button>
+  <button data-tab="suma" aria-pressed="false">Suma con huecos</button>
+  <button data-tab="rayos" aria-pressed="false">Flujo de luz</button>
+  <button data-tab="hex" aria-pressed="false">Hexágonos</button>
+  <button data-tab="razona" aria-pressed="false">Razonamiento</button>
 </nav>
 
 <section id="logica" class="game">
@@ -230,6 +235,34 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #reglas .rg-msg{text-align:center;min-height:22px;margin:10px 0 0}
 #reglas .rg-win{color:var(--ok);font-weight:700}
 #reglas .rg-lose{color:var(--bad)}
+.elev-floors{display:flex;flex-direction:column-reverse;gap:6px;max-width:300px;margin:0 auto}
+.floor{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.floor b{font-family:"Space Grotesk",Inter,sans-serif;min-width:2.2ch}
+.cm{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(1.4rem,6vw,2.2rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.8;text-align:right;display:inline-block}
+.cm .line{display:flex;justify-content:flex-end;gap:14px}
+.cm .line span.op{margin-right:auto;color:var(--muted)}
+.cm input{font:inherit;width:1.3ch;text-align:center;border:0;border-bottom:2px solid var(--line);background:transparent;color:var(--fg);padding:0}
+.cm input.ok{color:var(--ok);border-color:var(--ok)}
+.cm input.bad{color:var(--bad);border-color:var(--bad)}
+.cm .rule{border-top:3px solid var(--fg);margin-top:4px}
+.sf-grid{display:grid;gap:4px;justify-content:center;margin:10px auto}
+.sf-cell{width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;padding:0;min-height:0}
+.sf-cell.src{background:#ffd84d;color:#2a1f00;font-weight:700}
+.sf-cell.lit{background:#fff3b0;color:#2a1f00}
+.sf-cell.wall{background:var(--line);cursor:default}
+.sf-cell.end{background:#8ef0a6;color:#0d2b16;font-weight:700}
+.sf-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hx-wrap{display:flex;justify-content:center;margin:8px 0}
+.hx-wrap svg{width:100%;max-width:340px;height:auto}
+.hx-cell{fill:var(--bg);stroke:var(--line);stroke-width:2;cursor:pointer}
+.hx-cell.on{fill:var(--accent)}
+.hx-cell.wrong{fill:var(--bad)}
+.hx-label{fill:var(--fg);font-family:"Space Grotesk",Inter,sans-serif;font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.rs-q{font-size:1.05rem;text-wrap:pretty;margin:0 0 12px}
+.rs-opts{display:flex;flex-direction:column;gap:8px}
+.rs-opts button{text-align:left}
+.rs-opts button.right{border-color:var(--ok);color:var(--ok)}
+.rs-opts button.wrong{border-color:var(--bad);color:var(--bad)}
 </style>
 <section id="reglas" class="game" hidden>
   <details class="howto">
@@ -261,6 +294,128 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
       <button type="button" id="rg-next" hidden class="primary">Siguiente nivel</button>
     </div>
   </div>
+</section>
+
+<section id="ascensor" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Un ascensor sube y baja por un edificio de 6 plantas. Cada acertijo da varias pistas sobre su posición.</li>
+      <li>Usa las pistas para deducir en qué planta está el ascensor.</li>
+      <li>Elige la planta en el desplegable y pulsa Comprobar.</li>
+      <li>Pulsa Siguiente para pasar al siguiente acertijo. Hay 6 en total.</li>
+    </ol>
+    <p>Consejo: fíjate primero en las pistas que dan una posición exacta, como "está justo encima de...". Después usa las que dan una relación.</p>
+  </details>
+  <p class="rules">Un ascensor se mueve por un edificio. Con las pistas, deduce la planta en la que está. Hay 6 acertijos.</p>
+  <div class="bar"><span id="as-prog"></span><span id="as-time">0:00</span></div>
+  <div class="progress"><i id="as-bar"></i></div>
+  <div class="card" id="as-card"></div>
+  <div class="row">
+    <button id="as-check" class="primary">Comprobar</button>
+    <button id="as-next" hidden>Siguiente</button>
+  </div>
+  <p id="as-msg" class="msg" aria-live="polite"></p>
+  <div id="as-end" class="card end" hidden></div>
+</section>
+
+<section id="suma" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Hay 6 sumas en columna con algunas cifras ocultas, que aparecen como casillas vacías.</li>
+      <li>Cada casilla vacía es un dígito del 0 al 9.</li>
+      <li>Rellena las casillas para que la suma sea correcta.</li>
+      <li>Pulsa Comprobar. Si todo es correcto, las casillas se marcan en verde.</li>
+      <li>Pulsa Siguiente para pasar a la siguiente suma.</li>
+    </ol>
+    <p>Consejo: empieza por la columna de la derecha. Si una columna llega a 10 o más, pasa una llevada a la columna de la izquierda.</p>
+  </details>
+  <p class="rules">Completa las cifras que faltan en cada suma. Hay 6 operaciones.</p>
+  <div class="bar"><span id="sm-prog"></span><span id="sm-time">0:00</span></div>
+  <div class="progress"><i id="sm-bar"></i></div>
+  <div class="card" id="sm-card">
+    <form id="sm-form">
+      <div id="sm-q"></div>
+      <div class="row"><button type="submit" id="sm-sub" class="primary">Comprobar</button></div>
+    </form>
+    <p id="sm-fb" class="msg" aria-live="polite"></p>
+    <div class="row"><button id="sm-next" hidden>Siguiente</button></div>
+  </div>
+  <div id="sm-end" class="card end" hidden></div>
+</section>
+
+<section id="rayos" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>El tablero tiene un sol (casilla amarilla) y una meta (casilla verde). Entre ambos hay muros grises.</li>
+      <li>Pulsa una casilla libre para colocar un espejo "\" o "/". Vuelve a pulsarla para cambiarlo, y una tercera vez para quitarlo.</li>
+      <li>La luz sale del sol, avanza en línea recta y rebota en los espejos. Las casillas iluminadas se marcan en amarillo.</li>
+      <li>Cuando la luz llegue a la meta, el nivel estará superado. Hay 4 niveles.</li>
+    </ol>
+    <p>Consejo: la luz siempre se mueve en horizontal o vertical. Un espejo "\" la desvía de derecha a abajo, y uno "/" de derecha a arriba.</p>
+  </details>
+  <p class="rules">Coloca espejos para llevar la luz del sol hasta la meta. Hay 4 niveles.</p>
+  <div class="bar"><span id="ry-prog"></span><span id="ry-time">0:00</span></div>
+  <div class="progress"><i id="ry-bar"></i></div>
+  <div class="card">
+    <div id="ry-board" class="sf-grid" role="application" aria-label="Tablero de luz"></div>
+    <p id="ry-msg" class="msg" aria-live="polite"></p>
+    <div class="sf-tools">
+      <button id="ry-reset">Reiniciar nivel</button>
+      <button id="ry-next" hidden class="primary">Siguiente</button>
+    </div>
+  </div>
+  <div id="ry-end" class="card end" hidden></div>
+</section>
+
+<section id="hex" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Verás un panal de hexágonos con números. Cada número indica cuántos de sus hexágonos vecinos deben estar encendidos.</li>
+      <li>Pulsa un hexágono para encenderlo o apagarlo.</li>
+      <li>Pulsa Comprobar. Los hexágonos incorrectos se marcan en rojo.</li>
+      <li>Pulsa Siguiente al resolver el acertijo. Hay 5 en total.</li>
+    </ol>
+    <p>Consejo: un número 0 indica que todos sus vecinos están apagados.</p>
+  </details>
+  <p class="rules">Enciende los hexágonos para que cada número coincida con sus vecinos encendidos. Hay 5 acertijos.</p>
+  <div class="bar"><span id="hx-prog"></span><span id="hx-time">0:00</span></div>
+  <div class="progress"><i id="hx-bar"></i></div>
+  <div class="card">
+    <div class="hx-wrap"><svg id="hx-svg" viewBox="0 0 340 300" role="application" aria-label="Panal de hexágonos"></svg></div>
+    <p id="hx-msg" class="msg" aria-live="polite"></p>
+    <div class="row">
+      <button id="hx-check" class="primary">Comprobar</button>
+      <button id="hx-next" hidden>Siguiente</button>
+    </div>
+  </div>
+  <div id="hx-end" class="card end" hidden></div>
+</section>
+
+<section id="razona" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Hay 8 preguntas de razonamiento lógico, con cuatro respuestas posibles.</li>
+      <li>Lee con calma la pregunta y elige la única respuesta que se deduce de ella.</li>
+      <li>Pulsa una respuesta. Si acertaste se marca en verde; si no, verás la correcta.</li>
+      <li>Pulsa Siguiente para pasar a la siguiente pregunta.</li>
+    </ol>
+    <p>Consejo: descarta primero las respuestas que contradicen un dato del enunciado.</p>
+  </details>
+  <p class="rules">Responde a 8 preguntas de razonamiento. Solo una respuesta es correcta en cada caso.</p>
+  <div class="bar"><span id="rz-prog"></span><span id="rz-time">0:00</span></div>
+  <div class="progress"><i id="rz-bar"></i></div>
+  <div class="card">
+    <p class="rs-q" id="rz-q"></p>
+    <div class="rs-opts" id="rz-opts"></div>
+    <p id="rz-fb" class="msg" aria-live="polite"></p>
+    <div class="row"><button id="rz-next" hidden>Siguiente</button></div>
+  </div>
+  <div id="rz-end" class="card end" hidden></div>
 </section>
 <script>
 const $ = s => document.querySelector(s);
@@ -1256,6 +1411,428 @@ document.getElementById('rg-next').addEventListener('click',()=>load(lvl+1));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ if(!sec.hidden) render(); }));
 window.addEventListener('resize',()=>{ if(!sec.hidden) render(); });
 load(0);
+})();
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => a.sort(() => Math.random() - 0.5);
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* ---------- Partida común ---------- */
+function makeGame(o) {
+  const G = { id: o.id, unit: o.unit, unitName: o.unitName, items: [], idx: 0, ok: 0, t0: null, finished: false, gen: o.gen, resultText: o.resultText };
+  G.start = () => {
+    G.idx = 0; G.ok = 0; G.t0 = null; G.finished = false;
+    G.items = G.gen();
+    $(`#${G.id}-end`).hidden = true;
+    $(`#${G.id}-time`).textContent = '0:00';
+    G.show();
+  };
+  G.progress = () => {
+    if (!G.t0) G.t0 = Date.now();
+    $(`#${G.id}-prog`).textContent = `${G.unitName} ${G.idx + 1} de ${G.items.length}`;
+    $(`#${G.id}-bar`).style.width = (G.idx / G.items.length * 100) + '%';
+  };
+  G.advance = () => { G.idx++; if (G.idx >= G.items.length) G.end(); else G.show(); };
+  G.end = () => {
+    G.finished = true;
+    const total = Math.round((Date.now() - G.t0) / 1000);
+    $(`#${G.id}-time`).textContent = fmt(total);
+    $(`#${G.id}-prog`).textContent = 'Terminado';
+    $(`#${G.id}-bar`).style.width = '100%';
+    const el = $(`#${G.id}-end`);
+    el.hidden = false;
+    el.innerHTML = `<h2>Resultado</h2>` +
+      `<p class="sum">${G.resultText(G.ok, total)}</p>` +
+      `<p class="muted">Tiempo medio por ${G.unit}: ${fmt(Math.round(total / G.items.length))}.</p>` +
+      `<div class="row"><button class="primary" id="${G.id}-again">Jugar otra vez</button></div>`;
+    $(`#${G.id}-again`).onclick = G.start;
+  };
+  setInterval(() => {
+    if (G.t0 && !G.finished) $(`#${G.id}-time`).textContent = fmt(Math.round((Date.now() - G.t0) / 1000));
+  }, 1000);
+  return G;
+}
+
+/* ===== 1. ASCENSOR MISTERIOSO ===== */
+const PLANT = ['Planta baja', '1.ª planta', '2.ª planta', '3.ª planta', '4.ª planta', '5.ª planta'];
+const ELEV_CLUES = [
+  { txt: 'El ascensor no está en una planta par.', f: p => p % 2 === 1 },
+  { txt: 'El ascensor está por encima de la 2.ª planta.', f: p => p > 2 },
+  { txt: 'El ascensor no está en la planta baja.', f: p => p !== 0 },
+  { txt: 'El ascensor está por debajo de la 4.ª planta.', f: p => p < 4 },
+  { txt: 'El ascensor no está en la 3.ª planta.', f: p => p !== 3 },
+  { txt: 'El ascensor no está en la 5.ª planta.', f: p => p !== 5 },
+  { txt: 'El ascensor está entre la 1.ª y la 3.ª planta.', f: p => p >= 1 && p <= 3 },
+  { txt: 'El ascensor está en una planta impar.', f: p => p % 2 === 1 }
+];
+function elevGen() {
+  const out = [];
+  for (let k = 0; k < 6; k++) {
+    let done = null;
+    for (let tries = 0; tries < 800 && !done; tries++) {
+      const target = rint(0, 5);
+      const pool = shuffle(ELEV_CLUES.slice());
+      const chosen = [];
+      for (const c of pool) {
+        if (!c.f(target)) continue;
+        chosen.push(c);
+        const sols = [0, 1, 2, 3, 4, 5].filter(p => chosen.every(x => x.f(p)));
+        if (sols.length === 1 && chosen.length >= 2) { done = { clues: chosen, sol: target }; break; }
+        if (chosen.length >= 3) break;
+      }
+    }
+    out.push(done || { clues: [ELEV_CLUES[0], ELEV_CLUES[1]], sol: 3 });
+  }
+  return out;
+}
+const EL = makeGame({
+  id: 'as', unit: 'acertijo', unitName: 'Acertijo', gen: elevGen,
+  resultText: (ok, t) => `Has resuelto ${ok} de 6 acertijos en ${fmt(t)}.`
+});
+EL.show = () => {
+  EL.progress();
+  const it = EL.items[EL.idx];
+  $('#as-card').innerHTML =
+    `<p>Pistas:</p><ul>${it.clues.map(c => `<li>${c.txt}</li>`).join('')}</ul>` +
+    `<label>¿En qué planta está el ascensor? <select id="as-ans"><option value="">Elige</option>` +
+    PLANT.map((n, i) => `<option value="${i}">${n}</option>`).join('') + `</select></label>`;
+  $('#as-check').hidden = false;
+  $('#as-next').hidden = true;
+  $('#as-msg').textContent = '';
+  $('#as-msg').className = 'msg';
+};
+$('#as-check').onclick = () => {
+  const v = $('#as-ans').value;
+  if (v === '') { $('#as-msg').textContent = 'Elige una planta antes de comprobar.'; $('#as-msg').className = 'msg bad'; return; }
+  const it = EL.items[EL.idx];
+  const good = +v === it.sol;
+  if (good) EL.ok++;
+  $('#as-msg').textContent = good ? '¡Correcto!' : `No es correcto. El ascensor estaba en la ${PLANT[it.sol].toLowerCase()}.`;
+  $('#as-msg').className = 'msg ' + (good ? 'ok' : 'bad');
+  $('#as-check').hidden = true;
+  $('#as-next').hidden = false;
+  $('#as-next').textContent = EL.idx + 1 < EL.items.length ? 'Siguiente' : 'Ver resultado';
+};
+$('#as-next').onclick = () => EL.advance();
+
+/* ===== 2. SUMA CON HUECOS ===== */
+function smGen() {
+  const out = [];
+  for (let k = 0; k < 6; k++) {
+    const a = rint(10, 69), b = rint(10, 29);
+    const A = String(a).split('').map(Number), B = String(b).split('').map(Number), S = String(a + b).split('').map(Number);
+    const flat = [...A, ...B, ...S];
+    const hid = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, 3).sort((x, y) => x - y);
+    out.push({ A, B, S, flat, hidden: hid });
+  }
+  return out;
+}
+const SM = makeGame({
+  id: 'sm', unit: 'suma', unitName: 'Suma', gen: smGen,
+  resultText: (ok, t) => `Has acertado ${ok} de 6 sumas en ${fmt(t)}.`
+});
+SM.show = () => {
+  SM.progress();
+  const it = SM.items[SM.idx];
+  const cell = i => it.hidden.includes(i)
+    ? `<input data-h="${i}" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra oculta" autocomplete="off">`
+    : `<span>${it.flat[i]}</span>`;
+  const a = it.A.length, b = it.B.length, s = it.S.length;
+  const cA = it.A.map((_, j) => cell(j)).join('');
+  const cB = it.B.map((_, j) => cell(a + j)).join('');
+  const cS = it.S.map((_, j) => cell(a + b + j)).join('');
+  $('#sm-q').innerHTML =
+    `<div class="cm">` +
+    `<div class="line"><span>${cA}</span></div>` +
+    `<div class="line"><span class="op">+</span><span>${cB}</span></div>` +
+    `<div class="rule"></div>` +
+    `<div class="line"><span>${cS}</span></div>` +
+    `</div>`;
+  $('#sm-sub').hidden = false;
+  $('#sm-next').hidden = true;
+  $('#sm-fb').textContent = '';
+  $('#sm-fb').className = 'msg';
+  const first = $('#sm-q input');
+  if (first) first.focus();
+};
+$('#sm-form').onsubmit = e => {
+  e.preventDefault();
+  const it = SM.items[SM.idx];
+  const inputs = [...$('#sm-q').querySelectorAll('input')];
+  if (inputs.some(i => !/^[0-9]$/.test(i.value.trim()))) {
+    $('#sm-fb').textContent = 'Rellena todas las casillas con un dígito.';
+    $('#sm-fb').className = 'msg bad';
+    return;
+  }
+  let allOk = true;
+  inputs.forEach(inp => {
+    const i = +inp.dataset.h;
+    const good = +inp.value === it.flat[i];
+    inp.classList.toggle('ok', good);
+    inp.classList.toggle('bad', !good);
+    inp.disabled = true;
+    if (!good) allOk = false;
+  });
+  if (allOk) SM.ok++;
+  const A = +it.A.join(''), B = +it.B.join(''), S = +it.S.join('');
+  $('#sm-fb').textContent = allOk ? `¡Correcto! ${A} + ${B} = ${S}` : `No es correcto. La suma era ${A} + ${B} = ${S}.`;
+  $('#sm-fb').className = 'msg ' + (allOk ? 'ok' : 'bad');
+  $('#sm-sub').hidden = true;
+  $('#sm-next').hidden = false;
+  $('#sm-next').textContent = SM.idx + 1 < SM.items.length ? 'Siguiente' : 'Ver resultado';
+  $('#sm-next').focus();
+};
+$('#sm-next').onclick = () => SM.advance();
+
+/* ===== 3. FLUJO DE LUZ ===== */
+const RAY_LEVELS = [
+  { rows: ['S.x.E', '.....', '.....'], sol: { r: 0, c: 0 }, goal: { r: 0, c: 4 } },
+  { rows: ['S...#', '..x..', '..#.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
+  { rows: ['S.#..', '.x.x.', '.#..E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } },
+  { rows: ['S.x..', '.#.x.', '..x.E'], sol: { r: 0, c: 0 }, goal: { r: 2, c: 4 } }
+];
+const RY_DIRS = { R: [0, 1], L: [0, -1], D: [1, 0], U: [-1, 0] };
+const RY = { lv: 0, placed: {}, t0: null, finished: false };
+function raySim(lv, placed) {
+  const { rows, sol, goal } = lv;
+  const H = rows.length, W = rows[0].length;
+  const lit = new Set();
+  let r = sol.r, c = sol.c, d = 'R', reached = false;
+  for (let step = 0; step < 200; step++) {
+    const [dr, dc] = RY_DIRS[d];
+    r += dr; c += dc;
+    if (r < 0 || c < 0 || r >= H || c >= W) break;
+    if (rows[r][c] === '#') break;
+    lit.add(r + ',' + c);
+    if (r === goal.r && c === goal.c) { reached = true; break; }
+    const m = placed[r + ',' + c];
+    if (m === '\\') d = { R: 'D', D: 'R', L: 'U', U: 'L' }[d];
+    else if (m === '/') d = { R: 'U', U: 'R', L: 'D', D: 'L' }[d];
+  }
+  return { reached, lit };
+}
+function rayRender() {
+  const lv = RAY_LEVELS[RY.lv];
+  const { rows, sol, goal } = lv;
+  const { reached, lit } = raySim(lv, RY.placed);
+  const H = rows.length, W = rows[0].length;
+  const board = $('#ry-board');
+  board.style.gridTemplateColumns = `repeat(${W}, 48px)`;
+  board.innerHTML = '';
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const ch = rows[r][c], key = r + ',' + c;
+    const b = document.createElement('button');
+    b.className = 'sf-cell';
+    if (ch === '#') { b.className += ' wall'; b.disabled = true; }
+    else if (r === sol.r && c === sol.c) { b.className += ' src'; b.textContent = '☀'; b.disabled = true; }
+    else if (r === goal.r && c === goal.c) { b.className += ' end'; b.textContent = '★'; b.disabled = true; }
+    else if (ch === 'x') {
+      if (lit.has(key)) b.className += ' lit';
+      const m = RY.placed[key];
+      b.textContent = m || '';
+      b.setAttribute('aria-label', m ? `Espejo ${m}` : 'Casilla libre');
+      b.onclick = () => {
+        const cur = RY.placed[key];
+        if (!cur) RY.placed[key] = '\\';
+        else if (cur === '\\') RY.placed[key] = '/';
+        else delete RY.placed[key];
+        rayRender();
+      };
+    } else {
+      if (lit.has(key)) b.className += ' lit';
+      b.disabled = true;
+    }
+    board.appendChild(b);
+  }
+  if (reached) {
+    $('#ry-msg').textContent = '¡La luz llega a la meta!';
+    $('#ry-msg').className = 'msg ok';
+    $('#ry-next').hidden = false;
+    $('#ry-next').textContent = RY.lv + 1 < RAY_LEVELS.length ? 'Siguiente' : 'Ver resultado';
+  } else {
+    $('#ry-msg').textContent = 'Pulsa una casilla libre para colocar un espejo.';
+    $('#ry-msg').className = 'msg';
+    $('#ry-next').hidden = true;
+  }
+}
+function rayProgress() {
+  $('#ry-prog').textContent = `Nivel ${RY.lv + 1} de ${RAY_LEVELS.length}`;
+  $('#ry-bar').style.width = (RY.lv / RAY_LEVELS.length * 100) + '%';
+}
+function raysStart() {
+  RY.lv = 0; RY.placed = {}; RY.t0 = Date.now(); RY.finished = false;
+  $('#ry-end').hidden = true;
+  $('#ry-time').textContent = '0:00';
+  rayProgress();
+  rayRender();
+}
+$('#ry-reset').onclick = () => { RY.placed = {}; rayRender(); };
+$('#ry-next').onclick = () => {
+  RY.lv++;
+  RY.placed = {};
+  if (RY.lv >= RAY_LEVELS.length) {
+    RY.finished = true;
+    const total = Math.round((Date.now() - RY.t0) / 1000);
+    $('#ry-time').textContent = fmt(total);
+    $('#ry-prog').textContent = 'Terminado';
+    $('#ry-bar').style.width = '100%';
+    $('#ry-board').innerHTML = '';
+    $('#ry-msg').textContent = '';
+    $('#ry-next').hidden = true;
+    const el = $('#ry-end');
+    el.hidden = false;
+    el.innerHTML = `<h2>Resultado</h2><p class="sum">Has superado ${RAY_LEVELS.length} de ${RAY_LEVELS.length} niveles en ${fmt(total)}.</p><div class="row"><button class="primary" id="ry-again">Jugar otra vez</button></div>`;
+    $('#ry-again').onclick = raysStart;
+  } else { rayProgress(); rayRender(); }
+};
+setInterval(() => { if (RY.t0 && !RY.finished) $('#ry-time').textContent = fmt(Math.round((Date.now() - RY.t0) / 1000)); }, 1000);
+
+/* ===== 4. HEXÁGONOS ===== */
+const HEX_DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+const HEX_CELLS = [];
+for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) if (Math.abs(q + r) <= 1) HEX_CELLS.push([q, r]);
+function hxGen() {
+  const out = [];
+  for (let k = 0; k < 5; k++) {
+    let done = null;
+    for (let tries = 0; tries < 2000 && !done; tries++) {
+      const keys = HEX_CELLS.map(([q, r]) => q + ',' + r);
+      const on = new Set(keys.filter(() => Math.random() < 0.4));
+      const clue = {};
+      HEX_CELLS.forEach(([q, r]) => {
+        clue[q + ',' + r] = HEX_DIRS.filter(([dq, dr]) => on.has((q + dq) + ',' + (r + dr))).length;
+      });
+      let count = 0;
+      for (let mask = 0; mask < (1 << keys.length) && count < 2; mask++) {
+        const g = new Set(keys.filter((_, i) => mask & (1 << i)));
+        const ok = keys.every(key => {
+          const [q, r] = key.split(',').map(Number);
+          return HEX_DIRS.filter(([dq, dr]) => g.has((q + dq) + ',' + (r + dr))).length === clue[key];
+        });
+        if (ok) count++;
+      }
+      if (count === 1) done = { cells: HEX_CELLS, clue, sol: on };
+    }
+    out.push(done || { cells: HEX_CELLS, clue: {}, sol: new Set() });
+  }
+  return out;
+}
+const HX = makeGame({
+  id: 'hx', unit: 'panal', unitName: 'Panal', gen: hxGen,
+  resultText: (ok, t) => `Has resuelto ${ok} de 5 panales en ${fmt(t)}.`
+});
+const HX_ON = { set: new Set() };
+const hxXY = (q, r) => ({ x: 170 + q * 80 + r * 40, y: 150 + r * 70 });
+function hxDraw(marks) {
+  const it = HX.items[HX.idx];
+  let html = '';
+  it.cells.forEach(([q, r]) => {
+    const { x, y } = hxXY(q, r);
+    const key = q + ',' + r;
+    const pts = [0, 1, 2, 3, 4, 5].map(i => {
+      const a = Math.PI / 3 * i + Math.PI / 6;
+      return `${(x + 42 * Math.cos(a)).toFixed(1)},${(y + 42 * Math.sin(a)).toFixed(1)}`;
+    }).join(' ');
+    const isOn = HX_ON.set.has(key);
+    const bad = marks && marks[key] === false;
+    html += `<polygon class="hx-cell${isOn ? ' on' : ''}${bad ? ' wrong' : ''}" data-k="${key}" points="${pts}" tabindex="0" role="button"></polygon>`;
+    if (it.clue[key] !== undefined) html += `<text class="hx-label" x="${x}" y="${y}">${it.clue[key]}</text>`;
+  });
+  const svg = $('#hx-svg');
+  svg.innerHTML = html;
+  svg.querySelectorAll('.hx-cell').forEach(p => {
+    p.onclick = () => {
+      const k = p.dataset.k;
+      if (HX_ON.set.has(k)) HX_ON.set.delete(k); else HX_ON.set.add(k);
+      hxDraw();
+    };
+  });
+}
+HX.show = () => {
+  HX.progress();
+  HX_ON.set = new Set();
+  hxDraw();
+  $('#hx-check').hidden = false;
+  $('#hx-next').hidden = true;
+  $('#hx-msg').textContent = 'Pulsa un hexágono para encenderlo o apagarlo.';
+  $('#hx-msg').className = 'msg';
+};
+$('#hx-check').onclick = () => {
+  const it = HX.items[HX.idx];
+  const marks = {};
+  let ok = true;
+  it.cells.forEach(([q, r]) => {
+    const key = q + ',' + r;
+    const good = HX_ON.set.has(key) === it.sol.has(key);
+    marks[key] = good;
+    if (!good) ok = false;
+  });
+  hxDraw(marks);
+  if (ok) HX.ok++;
+  $('#hx-msg').textContent = ok ? '¡Correcto!' : 'Hay hexágonos incorrectos, marcados en rojo.';
+  $('#hx-msg').className = 'msg ' + (ok ? 'ok' : 'bad');
+  $('#hx-check').hidden = true;
+  $('#hx-next').hidden = false;
+  $('#hx-next').textContent = HX.idx + 1 < HX.items.length ? 'Siguiente' : 'Ver resultado';
+};
+$('#hx-next').onclick = () => HX.advance();
+
+/* ===== 5. RAZONAMIENTO ===== */
+const RZ_BANK = [
+  { q: 'Lucía, Marta y Nuria: solo una dice la verdad. Lucía dice: "Marta miente". Marta dice: "Nuria miente". Nuria dice: "Lucía y Marta mienten". ¿Quién dice la verdad?', a: ['Lucía', 'Marta', 'Nuria', 'Nadie'], c: 1 },
+  { q: 'Hoy es lunes. ¿Qué día será dentro de 10 días?', a: ['Miércoles', 'Jueves', 'Viernes', 'Sábado'], c: 1 },
+  { q: 'Ana es más alta que Beatriz. Beatriz es más alta que Carla. ¿Quién es la más baja?', a: ['Ana', 'Beatriz', 'Carla', 'No se puede saber'], c: 2 },
+  { q: 'Si todos los gatos son animales y algunos animales son negros, ¿qué frase es segura?', a: ['Todos los gatos son negros', 'Algún gato puede ser negro', 'Ningún gato es negro', 'Todos los animales son gatos'], c: 1 },
+  { q: 'En una carrera, Pablo adelanta a Julia, que iba segunda. ¿En qué posición queda Pablo?', a: ['Primero', 'Segundo', 'Tercero', 'Cuarto'], c: 0 },
+  { q: 'Un libro cuesta 12 € más que un bolígrafo. Juntos cuestan 16 €. ¿Cuánto cuesta el bolígrafo?', a: ['2 €', '4 €', '6 €', '8 €'], c: 1 },
+  { q: 'Hay tres personas en una mesa: un abuelo, su hijo y su nieto. ¿Cuántos padres e hijos hay como mínimo?', a: ['Dos padres y dos hijos', 'Dos padres y un hijo', 'Un padre y dos hijos', 'Tres padres'], c: 1 },
+  { q: 'Mira la serie: 2, 6, 12, 20, 30. ¿Qué número sigue?', a: ['40', '42', '44', '48'], c: 1 }
+];
+const RZ = makeGame({
+  id: 'rz', unit: 'pregunta', unitName: 'Pregunta', gen: () => shuffle(RZ_BANK.slice()).slice(0, 8),
+  resultText: (ok, t) => `Has acertado ${ok} de 8 preguntas en ${fmt(t)}.`
+});
+RZ.locked = false;
+RZ.show = () => {
+  RZ.progress();
+  const it = RZ.items[RZ.idx];
+  $('#rz-q').textContent = it.q;
+  RZ.locked = false;
+  const order = shuffle([0, 1, 2, 3]);
+  $('#rz-opts').innerHTML = order.map(i => `<button data-i="${i}">${it.a[i]}</button>`).join('');
+  $('#rz-opts').querySelectorAll('button').forEach(b => b.onclick = () => RZ_answer(+b.dataset.i));
+  $('#rz-fb').textContent = '';
+  $('#rz-fb').className = 'msg';
+  $('#rz-next').hidden = true;
+};
+function RZ_answer(i) {
+  if (RZ.locked) return;
+  RZ.locked = true;
+  const it = RZ.items[RZ.idx];
+  const good = i === it.c;
+  if (good) RZ.ok++;
+  $('#rz-opts').querySelectorAll('button').forEach(b => {
+    const k = +b.dataset.i;
+    if (k === it.c) b.classList.add('right');
+    else if (k === i) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  $('#rz-fb').textContent = good ? '¡Correcto!' : `No es correcto. La respuesta era: ${it.a[it.c]}.`;
+  $('#rz-fb').className = 'msg ' + (good ? 'ok' : 'bad');
+  $('#rz-next').hidden = false;
+  $('#rz-next').textContent = RZ.idx + 1 < RZ.items.length ? 'Siguiente' : 'Ver resultado';
+}
+$('#rz-next').onclick = () => RZ.advance();
+
+/* ===== Arranque de los juegos nuevos ===== */
+EL.start();
+SM.start();
+raysStart();
+HX.start();
+RZ.start();
 })();
 </script>
 </body></html>
