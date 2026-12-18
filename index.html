@@ -85,6 +85,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="rayos" aria-pressed="false">Flujo de luz</button>
   <button data-tab="hex" aria-pressed="false">Hexágonos</button>
   <button data-tab="razona" aria-pressed="false">Razonamiento</button>
+  <button data-tab="klotski" aria-pressed="false">Klotski</button>
 </nav>
 
 <section id="logica" class="game">
@@ -406,6 +407,46 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     <div class="row"><button id="rz-next" hidden>Siguiente</button></div>
   </div>
   <div id="rz-end" class="card end" hidden></div>
+</section>
+<style>
+#klotski .kl-board{position:relative;width:100%;max-width:320px;aspect-ratio:4/5;margin:0 auto;background:var(--bg);border:4px solid var(--line);border-radius:10px;box-sizing:border-box;touch-action:none}
+#klotski .kl-p{position:absolute;box-sizing:border-box;padding:0;min-height:0;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;transition:left .12s,top .12s}
+#klotski .kl-p.big{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.4rem}
+#klotski .kl-p.sel{outline:3px solid #ffd60a;outline-offset:1px}
+#klotski .kl-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
+#klotski .kl-pad span{visibility:hidden}
+</style>
+<section id="klotski" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>El bloque grande (★) tiene que llegar a la salida, que es el hueco central de la base.</li>
+      <li>Pulsa una pieza para seleccionarla y muévela con las flechas de la pantalla o del teclado.</li>
+      <li>Cada pieza se mueve una casilla cada vez, en horizontal o vertical. No puede atravesar otra pieza ni salirse del tablero.</li>
+      <li>Usa Deshacer para volver atrás y Reiniciar para volver a la posición inicial.</li>
+      <li>Cuando el bloque grande llegue a la salida, habrás ganado. Cuenta cuántos movimientos necesitas.</li>
+    </ol>
+    <p>Consejo: despeja primero el centro de la base, abriendo un hueco por el que pueda bajar el bloque grande.</p>
+  </details>
+  <p class="rules">Hay 4 niveles, de fácil a muy difícil. Llega a la salida con el menor número de movimientos posible.</p>
+  <div class="bar"><span id="kl-moves">Movimientos: 0</span><span id="kl-time">0:00</span></div>
+  <div class="card">
+    <div class="row" id="kl-levels" style="justify-content:center;margin:0 0 12px"></div>
+    <div class="kl-board" id="kl-board" role="application" aria-label="Tablero Klotski"></div>
+    <div class="kl-pad">
+      <span></span><button type="button" data-kd="0,-1" aria-label="Arriba">↑</button><span></span>
+      <button type="button" data-kd="-1,0" aria-label="Izquierda">←</button>
+      <button type="button" data-kd="0,1" aria-label="Abajo">↓</button>
+      <button type="button" data-kd="1,0" aria-label="Derecha">→</button>
+    </div>
+    <p id="kl-msg" class="msg" aria-live="polite"></p>
+    <div class="row" style="justify-content:center">
+      <button id="kl-undo">Deshacer</button>
+      <button id="kl-reset">Reiniciar</button>
+      <button id="kl-new" class="primary">Siguiente nivel</button>
+    </div>
+  </div>
+  <div id="kl-end" class="card end" hidden></div>
 </section>
 <script>
 const $ = s => document.querySelector(s);
@@ -1663,6 +1704,134 @@ setInterval(() => {
 
 load(0);
 
+})();
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const COLS = 4, ROWS = 5, EXIT = { x: 1, y: 3 };
+const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+// Niveles de menor a mayor dificultad. "best" es el mínimo de movimientos (una casilla cada vez), calculado por búsqueda exhaustiva.
+const LEVELS = [{"name": "F\u00e1cil", "best": 6, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 1}, {"w": 2, "h": 2, "x": 1, "y": 2, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 0}, {"w": 1, "h": 2, "x": 0, "y": 3}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 1, "y": 0}, {"w": 1, "h": 1, "x": 1, "y": 4}, {"w": 1, "h": 1, "x": 2, "y": 4}]}, {"name": "Medio", "best": 10, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 1}, {"w": 2, "h": 2, "x": 1, "y": 1, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 1}, {"w": 1, "h": 2, "x": 0, "y": 3}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 0, "y": 0}, {"w": 1, "h": 1, "x": 2, "y": 4}, {"w": 1, "h": 1, "x": 2, "y": 3}]}, {"name": "Dif\u00edcil", "best": 21, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 2}, {"w": 2, "h": 2, "x": 0, "y": 0, "big": 1}, {"w": 1, "h": 2, "x": 2, "y": 1}, {"w": 1, "h": 2, "x": 1, "y": 2}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 2, "y": 0}, {"w": 1, "h": 1, "x": 2, "y": 4}, {"w": 1, "h": 1, "x": 0, "y": 4}]}, {"name": "Muy dif\u00edcil", "best": 116, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 0}, {"w": 2, "h": 2, "x": 1, "y": 0, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 0}, {"w": 1, "h": 2, "x": 0, "y": 2}, {"w": 2, "h": 1, "x": 1, "y": 2}, {"w": 1, "h": 2, "x": 3, "y": 2}, {"w": 1, "h": 1, "x": 1, "y": 3}, {"w": 1, "h": 1, "x": 2, "y": 3}, {"w": 1, "h": 1, "x": 0, "y": 4}, {"w": 1, "h": 1, "x": 3, "y": 4}]}];
+
+const KL = { lv: 0, p: [], start: [], hist: [], sel: 1, moves: 0, t0: null, done: false };
+const copy = a => a.map(p => ({ ...p }));
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const won = list => list.some(p => p.big && p.x === EXIT.x && p.y === EXIT.y);
+
+function canMove(list, i, dx, dy) {
+  const p = list[i], n = { x: p.x + dx, y: p.y + dy, w: p.w, h: p.h };
+  if (n.x < 0 || n.y < 0 || n.x + n.w > COLS || n.y + n.h > ROWS) return false;
+  return list.every((q, j) => j === i || !overlap(n, q));
+}
+
+function move(dx, dy) {
+  if (KL.done) return;
+  const i = KL.sel;
+  if (!canMove(KL.p, i, dx, dy)) {
+    $('#kl-msg').textContent = 'Esa pieza no puede moverse en esa dirección.';
+    $('#kl-msg').className = 'msg bad';
+    return;
+  }
+  if (!KL.t0) KL.t0 = Date.now();
+  KL.hist.push(copy(KL.p));
+  KL.p[i].x += dx; KL.p[i].y += dy;
+  KL.moves++;
+  $('#kl-msg').textContent = '';
+  $('#kl-msg').className = 'msg';
+  render();
+  if (won(KL.p)) finish();
+}
+
+function renderLevels() {
+  const box = $('#kl-levels');
+  box.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `${i + 1}. ${L.name}`;
+    b.setAttribute('aria-pressed', i === KL.lv);
+    b.onclick = () => setup(i);
+    box.appendChild(b);
+  });
+}
+
+function render() {
+  const board = $('#kl-board');
+  board.innerHTML = '';
+  KL.p.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kl-p' + (p.big ? ' big' : '') + (KL.sel === i ? ' sel' : '');
+    b.style.left = `calc(${p.x * 25}% + 3px)`;
+    b.style.top = `calc(${p.y * 20}% + 3px)`;
+    b.style.width = `calc(${p.w * 25}% - 6px)`;
+    b.style.height = `calc(${p.h * 20}% - 6px)`;
+    b.textContent = p.big ? '★' : '';
+    b.setAttribute('aria-label', p.big ? 'Bloque grande' : `Pieza ${i}`);
+    b.onclick = () => { KL.sel = i; render(); };
+    board.appendChild(b);
+  });
+  $('#kl-moves').textContent = `Movimientos: ${KL.moves} (récord: ${LEVELS[KL.lv].best})`;
+  $('#kl-undo').disabled = KL.hist.length === 0 || KL.done;
+  $('#kl-new').hidden = !KL.done;
+}
+
+function setup(i) {
+  KL.lv = i;
+  KL.p = copy(LEVELS[i].pieces); KL.start = copy(LEVELS[i].pieces);
+  KL.hist = []; KL.moves = 0; KL.t0 = null; KL.done = false; KL.sel = 1;
+  $('#kl-end').hidden = true;
+  $('#kl-time').textContent = '0:00';
+  $('#kl-msg').textContent = '';
+  $('#kl-msg').className = 'msg';
+  renderLevels();
+  render();
+}
+
+function finish() {
+  KL.done = true;
+  const total = Math.round((Date.now() - KL.t0) / 1000);
+  const best = LEVELS[KL.lv].best;
+  const last = KL.lv + 1 >= LEVELS.length;
+  $('#kl-msg').textContent = `¡Lo has conseguido en ${KL.moves} movimientos!`;
+  $('#kl-msg').className = 'msg ok';
+  $('#kl-time').textContent = fmt(total);
+  $('#kl-new').textContent = last ? 'Jugar el nivel 1' : 'Siguiente nivel';
+  const el = $('#kl-end');
+  el.hidden = false;
+  el.innerHTML =
+    `<h2>Resultado</h2>` +
+    `<p class="sum">Nivel ${KL.lv + 1} (${LEVELS[KL.lv].name}): ${KL.moves} movimientos en ${fmt(total)}.</p>` +
+    `<p class="muted">Mínimo posible: ${best} movimientos${KL.moves === best ? ', lo has igualado' : ''}.</p>`;
+  render();
+}
+
+$('#kl-undo').onclick = () => {
+  if (!KL.hist.length || KL.done) return;
+  KL.p = KL.hist.pop();
+  KL.moves = Math.max(0, KL.moves - 1);
+  render();
+};
+$('#kl-reset').onclick = () => setup(KL.lv);
+$('#kl-new').onclick = () => setup((KL.lv + 1) % LEVELS.length);
+document.querySelectorAll('#klotski [data-kd]').forEach(b => b.addEventListener('click', () => {
+  const [dx, dy] = b.dataset.kd.split(',').map(Number);
+  move(dx, dy);
+}));
+const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+document.addEventListener('keydown', e => {
+  if ($('#klotski').hidden || !KEYS[e.key]) return;
+  e.preventDefault();
+  move(...KEYS[e.key]);
+});
+setInterval(() => {
+  if (KL.t0 && !KL.done) $('#kl-time').textContent = fmt(Math.round((Date.now() - KL.t0) / 1000));
+}, 1000);
+
+setup(0);
 })();
 </script>
 </body></html>
