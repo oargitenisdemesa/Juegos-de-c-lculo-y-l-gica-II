@@ -1,7 +1,4 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#aparcar .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
-#aparcar .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
-#aparcar .pad span{visibility:hidden}
-#aparcar .car.target{background:#dc2626}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Lógica y cálculo</title>
@@ -56,17 +53,21 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .letters input:focus-visible{border-color:var(--accent)}
 .letters input.ok{border-color:var(--ok);color:var(--ok)}
 .letters input.bad{border-color:var(--bad);color:var(--bad)}
-#aparcar{--road:#3a4352;--grid:#4a5466}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #aparcar{--road:#0a0f15;--grid:#1d2836}}
-:root[data-theme="dark"] #aparcar{--road:#0a0f15;--grid:#1d2836}
-#aparcar .muted{color:var(--muted)}#aparcar button,
-#aparcar select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}#aparcar button:disabled{opacity:.45;cursor:default}#aparcar button.primary,
-#aparcar button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}#aparcar :focus-visible{outline:3px solid var(--accent);outline-offset:2px}#aparcar .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}#aparcar .bar{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:12px 0 8px}#aparcar .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}#aparcar .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;justify-content:center}#aparcar .board-wrap{display:flex;justify-content:center}#aparcar #board{position:relative;background:var(--grid);border:4px solid var(--road);border-radius:10px;touch-action:none;user-select:none;width:100%;max-width:420px;aspect-ratio:1/1}#aparcar #exit{position:absolute;background:var(--ok);border-radius:0 6px 6px 0;pointer-events:none}#aparcar .car{box-sizing:border-box;border:2px solid rgba(0,0,0,.35)}#aparcar .car span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}#aparcar .car{position:absolute;border-radius:8px;cursor:grab;transition:left .12s,top .12s;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}#aparcar .car.h{flex-direction:row}#aparcar .car.v{flex-direction:column}#aparcar .car.sel{outline:3px solid #ffd60a;outline-offset:1px}#aparcar .car.target{background:#dc2626}#aparcar .car.c0{background:#2563eb}#aparcar .car.c1{background:#16a34a}#aparcar .car.c2{background:#f59e0b}#aparcar .car.c3{background:#7c3aed}#aparcar .car.c4{background:#0891b2}#aparcar .car.c5{background:#db2777}#aparcar .car.c6{background:#65a30d}#aparcar .car.c7{background:#ea580c}#aparcar .car .win{width:70%;height:22%;background:rgba(255,255,255,.35);border-radius:4px}#aparcar .car.h .win{width:22%;height:70%}#aparcar .msg{min-height:1.5em;margin:10px 0 0;text-align:center}#aparcar .ok{color:var(--ok)}#aparcar .bad{color:var(--bad)}#aparcar .opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#aparcar .opts label{display:flex;gap:6px;align-items:center}#aparcar .end{text-align:left}
 .howto{margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px}
 .howto summary{cursor:pointer;font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;padding:12px 0;min-height:44px}
 .howto ol,.howto ul{margin:0 0 14px;padding-left:1.2rem}
 .howto li{margin:.3rem 0}
 .howto p{margin:.4rem 0 .6rem}
+#anillos #an-board{display:flex;gap:8px;justify-content:center;align-items:flex-end;padding:16px 6px 8px}
+#anillos .an-tube{position:relative;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:54px;height:280px;margin:0;padding:10px 0 8px;min-height:0;background:var(--bg);border:2px solid var(--line);border-top:none;border-radius:0 0 28px 28px;cursor:pointer}
+#anillos .an-tube::before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:6px;height:100%;background:var(--line);border-radius:3px}
+#anillos .an-ring{position:relative;z-index:1;display:block;flex:none;width:42px;height:16px;border:5px solid;border-radius:50%;transition:transform .15s}
+#anillos .an-ring.lift{transform:translateY(-10px)}
+#anillos .an-tube.sel{outline:3px solid var(--accent);outline-offset:2px}
+#anillos .an-tube.done{border-color:var(--ok)}
+#anillos button:disabled{opacity:.45;cursor:default}
+#anillos .an-win{color:var(--ok);font-weight:700;font-size:1.2rem}
+#anillos .msg{text-align:center}
 </style>
 
 <header>
@@ -78,14 +79,12 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="logica" aria-pressed="true">Caballeros y escuderos</button>
   <button data-tab="calculo" aria-pressed="false">Cadena de cálculos</button>
   <button data-tab="letras" aria-pressed="false">Letras y números</button>
-  <button data-tab="aparcar" aria-pressed="false">Aparcar el coche</button>
   <button data-tab="reglas" aria-pressed="false">Reglas que mandan</button>
-  <button data-tab="ascensor" aria-pressed="false">Ascensor misterioso</button>
-  <button data-tab="suma" aria-pressed="false">Suma con huecos</button>
   <button data-tab="rayos" aria-pressed="false">Flujo de luz</button>
   <button data-tab="hex" aria-pressed="false">Hexágonos</button>
   <button data-tab="razona" aria-pressed="false">Razonamiento</button>
   <button data-tab="klotski" aria-pressed="false">Klotski</button>
+  <button data-tab="anillos" aria-pressed="false">Anillos de colores</button>
 </nav>
 
 <section id="logica" class="game">
@@ -173,41 +172,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <div id="lp-end" class="card end" hidden></div>
 </section>
 
-<section id="aparcar" class="game" hidden>
-<details class="howto">
-  <summary>Cómo se juega</summary>
-  <ol>
-    <li>Tu objetivo es llevar el coche <b>rojo</b> hasta el borde derecho del tablero, en su fila de salida verde.</li>
-    <li>Pulsa un vehículo para seleccionarlo. Después muévelo con las flechas de la pantalla, con las flechas del teclado o arrastrándolo.</li>
-    <li>Cada vehículo se mueve <b>en horizontal y en vertical</b>, una casilla cada vez. Ningún vehículo puede atravesar a otro ni salirse del tablero.</li>
-    <li>Usa Deshacer para volver atrás y Reiniciar nivel para empezar de nuevo. La Pista indica el siguiente movimiento, pero cuenta como ayuda en el resultado.</li>
-    <li>Hay 10 niveles. El tiempo cuenta desde la primera jugada hasta el último nivel.</li>
-  </ol>
-</details>
-
-<div class="tools" role="group" aria-label="Opciones">
-  <button id="btn-undo">Deshacer</button>
-  <button id="btn-reset">Reiniciar nivel</button>
-  <button id="btn-hint">Pista</button>
-  <button id="btn-new">Nueva partida</button>
-</div>
-
-<div class="bar"><span id="prog"></span><span id="timer">0:00</span></div>
-<div id="board" role="application" aria-label="Tablero de aparcamiento"></div>
-<div class="pad">
-  <span></span><button type="button" data-d="-1,0" aria-label="Arriba">↑</button><span></span>
-  <button type="button" data-d="0,-1" aria-label="Izquierda">←</button>
-  <button type="button" data-d="1,0" aria-label="Abajo">↓</button>
-  <button type="button" data-d="0,1" aria-label="Derecha">→</button>
-</div>
-<p id="msg" class="msg" aria-live="polite"></p>
-<div class="tools" style="justify-content:center">
-  <button id="btn-next" class="primary" disabled>Siguiente</button>
-</div>
-<div id="end" class="card end" hidden></div>
-
-
-</section>
 <style>
 #reglas .rg-hint{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;text-wrap:pretty}
 #reglas .rg-rules{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:12px}
@@ -287,54 +251,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   </div>
 </section>
 
-<section id="ascensor" class="game" hidden>
-  <details class="howto">
-    <summary>Cómo se juega</summary>
-    <ol>
-      <li>Un ascensor sube y baja por un edificio de 6 plantas. Cada acertijo da varias pistas sobre su posición.</li>
-      <li>Usa las pistas para deducir en qué planta está el ascensor.</li>
-      <li>Elige la planta en el desplegable y pulsa Comprobar.</li>
-      <li>Pulsa Siguiente para pasar al siguiente acertijo. Hay 6 en total.</li>
-    </ol>
-    <p>Consejo: fíjate primero en las pistas que dan una posición exacta, como "está justo encima de...". Después usa las que dan una relación.</p>
-  </details>
-  <p class="rules">Un ascensor se mueve por un edificio. Con las pistas, deduce la planta en la que está. Hay 6 acertijos.</p>
-  <div class="bar"><span id="as-prog"></span><span id="as-time">0:00</span></div>
-  <div class="progress"><i id="as-bar"></i></div>
-  <div class="card" id="as-card"></div>
-  <div class="row">
-    <button id="as-check" class="primary">Comprobar</button>
-    <button id="as-next" hidden>Siguiente</button>
-  </div>
-  <p id="as-msg" class="msg" aria-live="polite"></p>
-  <div id="as-end" class="card end" hidden></div>
-</section>
-
-<section id="suma" class="game" hidden>
-  <details class="howto">
-    <summary>Cómo se juega</summary>
-    <ol>
-      <li>Hay 6 sumas en columna con algunas cifras ocultas, que aparecen como casillas vacías.</li>
-      <li>Cada casilla vacía es un dígito del 0 al 9.</li>
-      <li>Rellena las casillas para que la suma sea correcta.</li>
-      <li>Pulsa Comprobar. Si todo es correcto, las casillas se marcan en verde.</li>
-      <li>Pulsa Siguiente para pasar a la siguiente suma.</li>
-    </ol>
-    <p>Consejo: empieza por la columna de la derecha. Si una columna llega a 10 o más, pasa una llevada a la columna de la izquierda.</p>
-  </details>
-  <p class="rules">Completa las cifras que faltan en cada suma. Hay 6 operaciones.</p>
-  <div class="bar"><span id="sm-prog"></span><span id="sm-time">0:00</span></div>
-  <div class="progress"><i id="sm-bar"></i></div>
-  <div class="card" id="sm-card">
-    <form id="sm-form">
-      <div id="sm-q"></div>
-      <div class="row"><button type="submit" id="sm-sub" class="primary">Comprobar</button></div>
-    </form>
-    <p id="sm-fb" class="msg" aria-live="polite"></p>
-    <div class="row"><button id="sm-next" hidden>Siguiente</button></div>
-  </div>
-  <div id="sm-end" class="card end" hidden></div>
-</section>
 
 <section id="rayos" class="game" hidden>
   <details class="howto">
@@ -447,6 +363,26 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     </div>
   </div>
   <div id="kl-end" class="card end" hidden></div>
+</section>
+<section id="anillos" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Hay 5 barras verticales y 32 anillos de 4 colores: 8 de cada color.</li>
+      <li>Al empezar, los anillos están mezclados entre las barras.</li>
+      <li>Toca una barra para coger su anillo superior y luego toca otra barra para dejarlo encima.</li>
+      <li>Cada barra admite hasta 8 anillos. Usa Deshacer para volver atrás.</li>
+      <li>Gana cuando cada barra tenga anillos de un solo color y no haya dos barras con el mismo color.</li>
+    </ol>
+  </details>
+  <p class="rules">Ordena los anillos para que cada barra tenga un único color. Hay 4 colores y 5 barras.</p>
+  <div class="bar"><span id="an-moves">Movimientos: 0</span></div>
+  <div class="card"><div id="an-board" role="group" aria-label="Barras de anillos"></div></div>
+  <div class="row">
+    <button id="an-undo" disabled>Deshacer</button>
+    <button id="an-new" class="primary">Nueva partida</button>
+  </div>
+  <p id="an-msg" class="msg" aria-live="polite"></p>
 </section>
 <script>
 const $ = s => document.querySelector(s);
@@ -1087,145 +1023,6 @@ function makeGame(o) {
   return G;
 }
 
-/* ===== 1. ASCENSOR MISTERIOSO ===== */
-const PLANT = ['Planta baja', '1.ª planta', '2.ª planta', '3.ª planta', '4.ª planta', '5.ª planta'];
-const ELEV_CLUES = [
-  { txt: 'El ascensor no está en una planta par.', f: p => p % 2 === 1 },
-  { txt: 'El ascensor está por encima de la 2.ª planta.', f: p => p > 2 },
-  { txt: 'El ascensor no está en la planta baja.', f: p => p !== 0 },
-  { txt: 'El ascensor está por debajo de la 4.ª planta.', f: p => p < 4 },
-  { txt: 'El ascensor no está en la 3.ª planta.', f: p => p !== 3 },
-  { txt: 'El ascensor no está en la 5.ª planta.', f: p => p !== 5 },
-  { txt: 'El ascensor está entre la 1.ª y la 3.ª planta.', f: p => p >= 1 && p <= 3 },
-  { txt: 'El ascensor está en una planta impar.', f: p => p % 2 === 1 }
-];
-function elevGen() {
-  const out = [];
-  for (let k = 0; k < 6; k++) {
-    let done = null;
-    for (let tries = 0; tries < 800 && !done; tries++) {
-      const target = rint(0, 5);
-      const pool = shuffle(ELEV_CLUES.slice());
-      const chosen = [];
-      for (const c of pool) {
-        if (!c.f(target)) continue;
-        chosen.push(c);
-        const sols = [0, 1, 2, 3, 4, 5].filter(p => chosen.every(x => x.f(p)));
-        if (sols.length === 1 && chosen.length >= 2) { done = { clues: chosen, sol: target }; break; }
-        if (chosen.length >= 3) break;
-      }
-    }
-    out.push(done || { clues: [ELEV_CLUES[0], ELEV_CLUES[1]], sol: 3 });
-  }
-  return out;
-}
-const EL = makeGame({
-  id: 'as', unit: 'acertijo', unitName: 'Acertijo', gen: elevGen,
-  resultText: (ok, t) => `Has resuelto ${ok} de 6 acertijos en ${fmt(t)}.`
-});
-EL.show = () => {
-  EL.progress();
-  const it = EL.items[EL.idx];
-  $('#as-card').innerHTML =
-    `<p>Pistas:</p><ul>${it.clues.map(c => `<li>${c.txt}</li>`).join('')}</ul>` +
-    `<label>¿En qué planta está el ascensor? <select id="as-ans"><option value="">Elige</option>` +
-    PLANT.map((n, i) => `<option value="${i}">${n}</option>`).join('') + `</select></label>`;
-  $('#as-check').hidden = false;
-  $('#as-next').hidden = true;
-  $('#as-msg').textContent = '';
-  $('#as-msg').className = 'msg';
-};
-$('#as-check').onclick = () => {
-  const v = $('#as-ans').value;
-  if (v === '') { $('#as-msg').textContent = 'Elige una planta antes de comprobar.'; $('#as-msg').className = 'msg bad'; return; }
-  const it = EL.items[EL.idx];
-  const good = +v === it.sol;
-  if (good) EL.ok++;
-  $('#as-msg').textContent = good ? '¡Correcto!' : `No es correcto. El ascensor estaba en la ${PLANT[it.sol].toLowerCase()}.`;
-  $('#as-msg').className = 'msg ' + (good ? 'ok' : 'bad');
-  $('#as-check').hidden = true;
-  $('#as-next').hidden = false;
-  $('#as-next').textContent = EL.idx + 1 < EL.items.length ? 'Siguiente' : 'Ver resultado';
-};
-$('#as-next').onclick = () => EL.advance();
-
-/* ===== 2. SUMA CON HUECOS ===== */
-function smGen() {
-  const out = [];
-  for (let k = 0; k < 6; k++) {
-    const a = rint(10, 69), b = rint(10, 29);
-    const A = String(a).split('').map(Number), B = String(b).split('').map(Number), S = String(a + b).split('').map(Number);
-    const flat = [...A, ...B, ...S];
-    const hid = shuffle(flat.map((_, i) => i)).slice(0, 3).sort((x, y) => x - y);
-    out.push({ A, B, S, flat, hidden: hid });
-  }
-  return out;
-}
-const SM = makeGame({
-  id: 'sm', unit: 'suma', unitName: 'Suma', gen: smGen,
-  resultText: (ok, t) => `Has acertado ${ok} de 6 sumas en ${fmt(t)}.`
-});
-SM.show = () => {
-  SM.progress();
-  const it = SM.items[SM.idx];
-  const cell = i => it.hidden.includes(i)
-    ? `<input data-h="${i}" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra oculta" autocomplete="off">`
-    : `<span>${it.flat[i]}</span>`;
-  const a = it.A.length, b = it.B.length, s = it.S.length;
-  const cA = it.A.map((_, j) => cell(j)).join('');
-  const cB = it.B.map((_, j) => cell(a + j)).join('');
-  const cS = it.S.map((_, j) => cell(a + b + j)).join('');
-  $('#sm-q').innerHTML =
-    `<div class="cm">` +
-    `<div class="line"><span>${cA}</span></div>` +
-    `<div class="line"><span class="op">+</span><span>${cB}</span></div>` +
-    `<div class="rule"></div>` +
-    `<div class="line"><span>${cS}</span></div>` +
-    `</div>`;
-  $('#sm-sub').hidden = false;
-  $('#sm-next').hidden = true;
-  $('#sm-fb').textContent = '';
-  $('#sm-fb').className = 'msg';
-  const first = $('#sm-q input');
-  if (first) first.focus();
-};
-$('#sm-form').onsubmit = e => {
-  e.preventDefault();
-  const it = SM.items[SM.idx];
-  const inputs = [...$('#sm-q').querySelectorAll('input')];
-  if (inputs.some(i => !/^[0-9]$/.test(i.value.trim()))) {
-    $('#sm-fb').textContent = 'Rellena todas las casillas con un dígito.';
-    $('#sm-fb').className = 'msg bad';
-    return;
-  }
-  // Se valora la suma, no las cifras guardadas: cualquier combinación correcta vale.
-  const digitAt = i => {
-    const inp = inputs.find(x => +x.dataset.h === i);
-    return inp ? +inp.value : it.flat[i];
-  };
-  const numAt = (from, len) => { let s = ''; for (let j = 0; j < len; j++) s += digitAt(from + j); return +s; };
-  const nA = it.A.length, nB = it.B.length, nS = it.S.length;
-  const aV = numAt(0, nA), bV = numAt(nA, nB), sV = numAt(nA + nB, nS);
-  const allOk = aV + bV === sV;
-  inputs.forEach(inp => {
-    const i = +inp.dataset.h;
-    inp.classList.toggle('ok', allOk || +inp.value === it.flat[i]);
-    inp.classList.toggle('bad', !allOk && +inp.value !== it.flat[i]);
-    inp.disabled = true;
-  });
-  if (allOk) SM.ok++;
-  const A = +it.A.join(''), B = +it.B.join(''), S = +it.S.join('');
-  $('#sm-fb').textContent = allOk
-    ? `¡Correcto! ${aV} + ${bV} = ${sV}`
-    : `No es correcto. Tu suma: ${aV} + ${bV} = ${sV}. Una solución era: ${A} + ${B} = ${S}.`;
-  $('#sm-fb').className = 'msg ' + (allOk ? 'ok' : 'bad');
-  $('#sm-sub').hidden = true;
-  $('#sm-next').hidden = false;
-  $('#sm-next').textContent = SM.idx + 1 < SM.items.length ? 'Siguiente' : 'Ver resultado';
-  $('#sm-next').focus();
-};
-$('#sm-next').onclick = () => SM.advance();
-
 /* ===== 3. FLUJO DE LUZ ===== */
 const RAY_LEVELS = [
   { rows: ['#xEx', 'S.xx', 'x.#.', '..#.'], sol: { r: 1, c: 0 }, goal: { r: 0, c: 2 } },
@@ -1468,242 +1265,9 @@ function RZ_answer(i) {
 $('#rz-next').onclick = () => RZ.advance();
 
 /* ===== Arranque de los juegos nuevos ===== */
-EL.start();
-SM.start();
 raysStart();
 HX.start();
 RZ.start();
-})();
-</script>
-<script>
-(() => {
-
-const LEVELS = [{"size": 7, "exitRow": 3, "cars": [{"r": 4, "c": 4, "len": 2, "dir": "h"}, {"r": 0, "c": 2, "len": 3, "dir": "h"}, {"r": 5, "c": 1, "len": 3, "dir": "h"}, {"r": 4, "c": 2, "len": 2, "dir": "h"}, {"r": 0, "c": 5, "len": 2, "dir": "v"}, {"r": 3, "c": 3, "len": 3, "dir": "h"}, {"r": 4, "c": 0, "len": 2, "dir": "h"}, {"r": 1, "c": 3, "len": 2, "dir": "v"}, {"r": 5, "c": 4, "len": 3, "dir": "h"}, {"r": 5, "c": 0, "len": 2, "dir": "v"}, {"r": 1, "c": 2, "len": 2, "dir": "v"}, {"r": 6, "c": 5, "len": 2, "dir": "h"}, {"r": 1, "c": 6, "len": 2, "dir": "v"}], "solution": [[1, 0, -1], [11, 0, -1], [7, 0, 1], [12, 1, 0], [1, 0, 1], [5, 0, -1], [0, 0, 1], [3, 0, 1], [1, 0, -1], [3, 0, -1], [11, 0, 1], [1, 0, -1], [10, 0, 1], [1, 1, 0], [12, 0, -1], [4, 0, 1], [5, 0, -1], [1, 1, 0], [12, 0, 1], [7, 1, 0], [0, 0, -1], [11, 0, -1], [1, -1, 0], [7, -1, 0], [12, 0, -1], [4, 0, -1], [10, -1, 0], [12, 0, 1], [7, 1, 0], [1, 1, 0], [10, 0, 1], [2, 1, 0], [10, 0, -1], [4, 0, -1], [12, -1, 0], [12, 0, -1], [0, 0, 1], [2, -1, 0], [0, -1, 0], [12, -1, 0], [5, 0, -1], [11, 0, -1], [3, 0, 1], [12, 1, 0]]}, {"size": 7, "exitRow": 3, "cars": [{"r": 2, "c": 5, "len": 2, "dir": "h"}, {"r": 0, "c": 6, "len": 2, "dir": "v"}, {"r": 0, "c": 1, "len": 2, "dir": "v"}, {"r": 4, "c": 3, "len": 3, "dir": "v"}, {"r": 5, "c": 0, "len": 2, "dir": "v"}, {"r": 3, "c": 2, "len": 2, "dir": "v"}, {"r": 4, "c": 6, "len": 2, "dir": "v"}, {"r": 1, "c": 2, "len": 2, "dir": "h"}, {"r": 4, "c": 1, "len": 2, "dir": "v"}, {"r": 5, "c": 5, "len": 2, "dir": "v"}, {"r": 2, "c": 1, "len": 2, "dir": "v"}, {"r": 0, "c": 3, "len": 2, "dir": "h"}, {"r": 4, "c": 4, "len": 2, "dir": "h"}], "solution": [[5, 1, 0], [10, 0, 1], [7, 0, 1], [0, 1, 0], [7, 0, 1], [7, 1, 0], [2, 1, 0], [5, 1, 0], [10, 0, 1], [2, 1, 0], [11, 1, 0], [7, 0, 1], [1, 0, -1], [5, -1, 0], [8, 1, 0], [11, 0, -1], [2, 1, 0], [11, 0, -1], [7, 0, -1], [10, -1, 0], [11, -1, 0], [7, 0, 1], [11, 0, -1], [1, 0, 1], [3, -1, 0], [2, 0, -1], [10, -1, 0], [0, 0, -1], [7, 0, -1], [2, 0, 1], [5, 1, 0], [1, 0, -1], [9, 0, -1], [11, 0, 1], [7, 0, 1], [11, 0, -1], [4, -1, 0], [0, 0, 1], [10, 0, -1], [2, 0, 1], [10, 1, 0], [3, 1, 0], [1, 0, -1], [7, 0, -1], [9, 0, 1], [10, 0, 1], [9, 0, -1], [3, -1, 0], [9, 0, 1], [4, 1, 0]]}, {"size": 7, "exitRow": 3, "cars": [{"r": 2, "c": 5, "len": 2, "dir": "h"}, {"r": 3, "c": 0, "len": 2, "dir": "v"}, {"r": 6, "c": 4, "len": 3, "dir": "h"}, {"r": 4, "c": 1, "len": 3, "dir": "h"}, {"r": 3, "c": 4, "len": 3, "dir": "v"}, {"r": 1, "c": 3, "len": 3, "dir": "h"}, {"r": 2, "c": 3, "len": 2, "dir": "v"}, {"r": 2, "c": 2, "len": 2, "dir": "v"}, {"r": 0, "c": 5, "len": 2, "dir": "h"}, {"r": 6, "c": 0, "len": 2, "dir": "h"}, {"r": 3, "c": 5, "len": 2, "dir": "h"}, {"r": 0, "c": 0, "len": 3, "dir": "v"}, {"r": 5, "c": 3, "len": 2, "dir": "v"}, {"r": 0, "c": 1, "len": 2, "dir": "h"}], "solution": [[7, 0, -1], [13, 1, 0], [7, 0, 1], [13, -1, 0], [0, 0, -1], [12, 0, -1], [7, -1, 0], [10, 1, 0], [7, 0, -1], [9, -1, 0], [10, -1, 0], [6, 0, -1], [0, 0, 1], [13, 0, 1], [9, 1, 0], [1, 1, 0], [4, -1, 0], [5, 0, 1], [2, -1, 0], [7, 1, 0], [8, 0, -1], [10, 1, 0], [13, 0, -1], [0, 1, 0], [2, 1, 0], [12, 0, 1], [0, -1, 0], [8, 0, -1], [1, -1, 0], [9, -1, 0], [8, 0, 1], [0, 1, 0], [13, 0, 1], [5, 0, -1], [12, 0, -1], [5, 0, 1], [12, 0, 1], [2, -1, 0]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 4, "c": 6, "len": 2, "dir": "h"}, {"r": 0, "c": 4, "len": 2, "dir": "h"}, {"r": 1, "c": 4, "len": 2, "dir": "v"}, {"r": 7, "c": 6, "len": 2, "dir": "h"}, {"r": 4, "c": 0, "len": 2, "dir": "v"}, {"r": 6, "c": 1, "len": 2, "dir": "h"}, {"r": 7, "c": 2, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 3, "dir": "v"}, {"r": 3, "c": 4, "len": 2, "dir": "v"}, {"r": 2, "c": 1, "len": 2, "dir": "h"}, {"r": 0, "c": 2, "len": 2, "dir": "v"}, {"r": 6, "c": 5, "len": 2, "dir": "v"}, {"r": 3, "c": 1, "len": 2, "dir": "v"}, {"r": 3, "c": 3, "len": 2, "dir": "v"}, {"r": 4, "c": 5, "len": 2, "dir": "v"}, {"r": 2, "c": 6, "len": 2, "dir": "h"}], "solution": [[8, 1, 0], [12, 1, 0], [2, 1, 0], [14, -1, 0], [9, 0, -1], [8, 1, 0], [15, 1, 0], [4, -1, 0], [5, 0, -1], [8, 0, -1], [4, 1, 0], [12, 0, 1], [15, -1, 0], [9, 1, 0], [0, -1, 0], [10, 1, 0], [9, 0, 1], [5, 1, 0], [4, 0, 1], [4, 1, 0], [4, 0, -1], [9, 0, -1], [10, 1, 0], [4, -1, 0], [15, 0, -1], [1, 1, 0], [4, 1, 0], [11, -1, 0], [0, 1, 0], [15, 0, 1], [11, 0, -1], [15, 0, -1], [10, -1, 0], [1, -1, 0], [11, -1, 0], [6, 0, 1], [15, 0, 1], [12, -1, 0], [9, 1, 0], [8, 0, -1], [13, 1, 0], [9, -1, 0], [1, 0, 1], [13, 1, 0], [5, 0, 1], [10, -1, 0], [0, -1, 0], [9, -1, 0], [12, -1, 0], [9, 1, 0], [1, 0, 1], [9, 1, 0], [4, 1, 0], [9, -1, 0], [10, 0, -1], [10, 1, 0], [7, 1, 0], [4, -1, 0], [11, 1, 0], [4, -1, 0], [1, 0, -1], [6, 0, 1], [14, -1, 0], [4, 0, 1], [5, 0, 1], [3, -1, 0], [15, -1, 0], [5, 0, -1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 3, "c": 5, "len": 2, "dir": "h"}, {"r": 7, "c": 4, "len": 3, "dir": "h"}, {"r": 0, "c": 4, "len": 2, "dir": "h"}, {"r": 5, "c": 3, "len": 3, "dir": "h"}, {"r": 0, "c": 3, "len": 3, "dir": "v"}, {"r": 6, "c": 3, "len": 3, "dir": "h"}, {"r": 3, "c": 2, "len": 3, "dir": "h"}, {"r": 4, "c": 5, "len": 2, "dir": "h"}, {"r": 1, "c": 0, "len": 2, "dir": "v"}, {"r": 4, "c": 1, "len": 3, "dir": "h"}, {"r": 7, "c": 1, "len": 2, "dir": "h"}, {"r": 4, "c": 7, "len": 2, "dir": "v"}, {"r": 6, "c": 0, "len": 2, "dir": "h"}, {"r": 1, "c": 1, "len": 3, "dir": "v"}, {"r": 1, "c": 4, "len": 2, "dir": "h"}, {"r": 2, "c": 4, "len": 3, "dir": "h"}], "solution": [[3, 0, 1], [2, 0, 1], [11, 1, 0], [9, 1, 0], [11, 1, 0], [1, 0, -1], [4, 0, -1], [15, 0, -1], [9, -1, 0], [7, 0, -1], [1, 0, 1], [5, 0, -1], [12, -1, 0], [11, -1, 0], [8, -1, 0], [13, -1, 0], [10, 0, 1], [2, 0, 1], [5, 0, -1], [1, -1, 0], [2, 1, 0], [0, 0, 1], [3, 0, -1], [14, -1, 0], [2, 1, 0], [8, 1, 0], [14, 0, 1], [9, 0, -1], [3, 0, -1], [10, 0, 1], [10, 0, 1], [2, -1, 0], [5, 0, -1], [7, 0, 1], [2, 0, -1], [8, -1, 0], [11, 1, 0], [3, 0, 1], [6, 0, -1], [3, 0, 1], [10, 0, 1], [7, 0, -1], [11, -1, 0], [7, -1, 0], [1, 0, -1], [6, 0, -1], [15, 0, 1], [4, 0, 1], [8, 1, 0], [7, 0, -1], [5, 1, 0], [0, 1, 0], [14, 0, 1], [2, 0, 1], [1, 0, -1], [10, 0, -1], [2, 0, -1], [10, 0, -1], [7, 0, 1], [0, -1, 0], [12, 0, 1], [2, 0, -1]]}, {"size": 8, "exitRow": 3, "cars": [{"r": 4, "c": 5, "len": 2, "dir": "h"}, {"r": 3, "c": 2, "len": 2, "dir": "v"}, {"r": 4, "c": 3, "len": 2, "dir": "v"}, {"r": 5, "c": 1, "len": 2, "dir": "h"}, {"r": 5, "c": 4, "len": 3, "dir": "h"}, {"r": 0, "c": 7, "len": 3, "dir": "v"}, {"r": 6, "c": 2, "len": 2, "dir": "v"}, {"r": 0, "c": 0, "len": 2, "dir": "h"}, {"r": 1, "c": 0, "len": 2, "dir": "h"}, {"r": 6, "c": 0, "len": 2, "dir": "v"}, {"r": 0, "c": 6, "len": 3, "dir": "v"}, {"r": 1, "c": 4, "len": 2, "dir": "v"}, {"r": 3, "c": 1, "len": 2, "dir": "v"}, {"r": 2, "c": 2, "len": 2, "dir": "h"}, {"r": 6, "c": 1, "len": 2, "dir": "v"}, {"r": 1, "c": 2, "len": 2, "dir": "h"}, {"r": 3, "c": 4, "len": 2, "dir": "v"}], "solution": [[2, 1, 0], [16, 0, -1], [4, 0, 1], [12, 0, -1], [5, 1, 0], [7, 0, 1], [11, 1, 0], [9, -1, 0], [5, -1, 0], [0, 0, 1], [9, 1, 0], [0, -1, 0], [11, -1, 0], [1, 0, -1], [7, 0, -1], [0, 1, 0], [9, -1, 0], [10, 0, -1], [0, -1, 0], [5, 0, -1], [2, 1, 0], [5, 0, 1], [16, 1, 0], [16, 0, 1], [11, -1, 0], [1, 0, 1], [4, -1, 0], [1, 0, -1], [12, -1, 0], [16, 1, 0], [4, 0, -1], [15, -1, 0], [11, 1, 0], [15, 1, 0], [3, 0, 1], [4, 0, -1], [10, 1, 0], [9, 1, 0], [11, -1, 0], [7, 0, 1], [1, 0, 1], [4, 0, 1], [12, 1, 0], [9, -1, 0], [4, 0, 1], [7, 0, -1], [16, 1, 0], [3, 0, 1], [8, 1, 0], [16, 0, 1], [3, 0, 1], [6, -1, 0], [2, 0, 1], [1, 0, 1], [12, 0, 1], [14, -1, 0], [10, -1, 0], [12, 0, -1], [4, 0, -1], [15, -1, 0], [4, 0, 1]]}, {"size": 9, "exitRow": 4, "cars": [{"r": 3, "c": 7, "len": 2, "dir": "h"}, {"r": 4, "c": 2, "len": 2, "dir": "v"}, {"r": 1, "c": 5, "len": 3, "dir": "v"}, {"r": 7, "c": 8, "len": 2, "dir": "v"}, {"r": 6, "c": 3, "len": 2, "dir": "h"}, {"r": 8, "c": 3, "len": 3, "dir": "h"}, {"r": 7, "c": 3, "len": 3, "dir": "h"}, {"r": 0, "c": 4, "len": 3, "dir": "h"}, {"r": 2, "c": 7, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 2, "dir": "v"}, {"r": 4, "c": 6, "len": 2, "dir": "h"}, {"r": 5, "c": 5, "len": 2, "dir": "h"}, {"r": 5, "c": 7, "len": 2, "dir": "v"}, {"r": 4, "c": 0, "len": 2, "dir": "v"}, {"r": 7, "c": 1, "len": 2, "dir": "h"}, {"r": 3, "c": 0, "len": 2, "dir": "h"}, {"r": 5, "c": 3, "len": 2, "dir": "h"}, {"r": 0, "c": 0, "len": 2, "dir": "v"}, {"r": 3, "c": 3, "len": 2, "dir": "v"}], "solution": [[4, 0, 1], [5, 0, -1], [4, 0, -1], [3, -1, 0], [1, 1, 0], [2, 0, 1], [5, 0, -1], [5, 0, -1], [9, 1, 0], [10, 0, -1], [13, 1, 0], [9, -1, 0], [18, -1, 0], [17, 1, 0], [6, 1, 0], [18, 1, 0], [9, 0, -1], [17, 0, 1], [13, -1, 0], [17, 0, -1], [14, 0, 1], [8, -1, 0], [12, 1, 0], [3, -1, 0], [12, 0, -1], [10, 0, -1], [9, 0, -1], [12, 1, 0], [11, 1, 0], [12, 0, 1], [7, 0, 1], [2, 1, 0], [13, 0, 1], [2, 1, 0], [3, 0, -1], [9, 1, 0], [14, 0, -1], [2, -1, 0], [0, 1, 0], [18, 0, -1], [6, -1, 0], [12, 0, -1], [13, 0, -1], [18, 0, 1], [11, -1, 0], [13, 1, 0], [12, -1, 0], [18, 0, -1], [7, 0, -1], [12, 1, 0], [8, 0, -1], [7, 0, 1], [13, 0, 1], [7, 0, 1], [5, 0, 1], [10, -1, 0], [12, 0, 1], [7, 0, -1], [8, 0, -1], [13, 0, -1], [1, 0, -1], [8, 0, 1], [18, -1, 0], [17, -1, 0], [9, -1, 0], [5, 0, -1], [17, 1, 0], [7, 0, 1], [14, 0, -1], [16, 0, -1], [13, -1, 0], [16, 0, 1], [16, -1, 0], [8, 0, 1], [11, 1, 0], [9, 0, 1], [14, 0, 1], [4, 0, -1], [10, 0, -1], [4, -1, 0], [12, 0, -1], [10, 0, 1], [4, 0, 1], [3, 0, 1], [4, 0, -1], [17, 0, 1], [10, 0, -1]]}, {"size": 9, "exitRow": 4, "cars": [{"r": 5, "c": 5, "len": 2, "dir": "h"}, {"r": 5, "c": 3, "len": 3, "dir": "v"}, {"r": 7, "c": 6, "len": 3, "dir": "h"}, {"r": 5, "c": 1, "len": 3, "dir": "v"}, {"r": 8, "c": 3, "len": 2, "dir": "h"}, {"r": 1, "c": 1, "len": 2, "dir": "v"}, {"r": 3, "c": 7, "len": 2, "dir": "h"}, {"r": 2, "c": 5, "len": 3, "dir": "h"}, {"r": 0, "c": 0, "len": 2, "dir": "h"}, {"r": 6, "c": 2, "len": 2, "dir": "v"}, {"r": 0, "c": 8, "len": 2, "dir": "v"}, {"r": 6, "c": 5, "len": 2, "dir": "h"}, {"r": 3, "c": 3, "len": 3, "dir": "h"}, {"r": 8, "c": 0, "len": 3, "dir": "h"}, {"r": 6, "c": 0, "len": 2, "dir": "v"}, {"r": 5, "c": 4, "len": 3, "dir": "v"}, {"r": 0, "c": 7, "len": 2, "dir": "v"}, {"r": 0, "c": 2, "len": 3, "dir": "h"}, {"r": 0, "c": 6, "len": 2, "dir": "v"}], "solution": [[6, 1, 0], [10, 1, 0], [9, -1, 0], [12, 1, 0], [9, 1, 0], [4, 0, 1], [0, 0, 1], [6, -1, 0], [13, 0, 1], [11, 0, 1], [18, 0, -1], [5, 0, -1], [11, 0, 1], [16, 0, -1], [0, 0, -1], [14, 1, 0], [12, -1, 0], [14, -1, 0], [2, 1, 0], [14, -1, 0], [15, -1, 0], [10, -1, 0], [11, -1, 0], [4, -1, 0], [5, 0, 1], [16, 0, 1], [4, 0, 1], [13, 0, -1], [5, 0, 1], [5, 1, 0], [14, -1, 0], [17, 1, 0], [7, 0, -1], [6, 0, -1], [5, 1, 0], [14, -1, 0], [10, 1, 0], [17, -1, 0], [2, 0, -1], [8, 1, 0], [8, 1, 0], [1, 1, 0], [4, 0, -1], [0, -1, 0], [14, 1, 0], [4, 0, 1], [15, 1, 0], [4, 0, 1], [18, 0, 1], [16, 1, 0], [17, 1, 0], [15, 0, 1], [11, 0, -1], [1, 0, 1], [17, 0, 1], [11, 1, 0], [0, 0, -1], [11, 0, 1], [17, -1, 0], [9, -1, 0], [0, 0, 1], [4, 0, 1], [8, -1, 0], [11, 0, -1], [8, 1, 0], [1, -1, 0], [3, -1, 0], [17, 1, 0], [14, 1, 0], [3, 1, 0], [16, -1, 0], [9, 1, 0], [10, -1, 0], [17, 0, -1], [8, 1, 0], [0, 0, 1], [9, -1, 0], [17, 0, 1], [5, -1, 0], [5, -1, 0], [8, 0, 1], [14, 1, 0], [8, 0, -1], [2, 0, 1], [11, -1, 0], [8, 0, 1], [2, 0, -1], [7, 0, -1], [15, -1, 0], [14, -1, 0], [14, -1, 0], [17, -1, 0], [16, 1, 0], [0, 0, 1], [11, 1, 0], [9, 1, 0]]}, {"size": 9, "exitRow": 4, "cars": [{"r": 4, "c": 5, "len": 2, "dir": "h"}, {"r": 5, "c": 5, "len": 3, "dir": "v"}, {"r": 5, "c": 6, "len": 2, "dir": "h"}, {"r": 5, "c": 0, "len": 2, "dir": "v"}, {"r": 1, "c": 1, "len": 2, "dir": "v"}, {"r": 5, "c": 4, "len": 3, "dir": "v"}, {"r": 6, "c": 6, "len": 2, "dir": "v"}, {"r": 2, "c": 3, "len": 3, "dir": "v"}, {"r": 1, "c": 5, "len": 2, "dir": "h"}, {"r": 2, "c": 6, "len": 2, "dir": "v"}, {"r": 4, "c": 1, "len": 2, "dir": "v"}, {"r": 0, "c": 6, "len": 3, "dir": "h"}, {"r": 7, "c": 2, "len": 2, "dir": "h"}, {"r": 7, "c": 8, "len": 2, "dir": "v"}, {"r": 3, "c": 0, "len": 2, "dir": "v"}, {"r": 7, "c": 7, "len": 2, "dir": "v"}, {"r": 4, "c": 8, "len": 3, "dir": "v"}, {"r": 2, "c": 5, "len": 2, "dir": "v"}, {"r": 3, "c": 1, "len": 2, "dir": "h"}, {"r": 1, "c": 7, "len": 2, "dir": "h"}], "solution": [[7, 1, 0], [12, -1, 0], [7, -1, 0], [9, 0, 1], [15, -1, 0], [7, -1, 0], [4, -1, 0], [4, 0, -1], [5, 1, 0], [9, 0, 1], [5, -1, 0], [10, 0, 1], [4, 0, 1], [5, 1, 0], [3, 1, 0], [11, 0, -1], [7, 0, 1], [7, 1, 0], [8, 0, -1], [14, 1, 0], [10, 0, -1], [12, -1, 0], [12, 0, 1], [9, 0, -1], [3, 0, 1], [0, 0, 1], [8, 0, -1], [8, 0, -1], [17, 0, 1], [19, 0, -1], [11, 0, 1], [18, 0, -1], [4, 1, 0], [7, 0, -1], [15, 1, 0], [16, -1, 0], [19, 0, -1], [15, -1, 0], [16, -1, 0], [15, 1, 0], [7, 0, 1], [12, 0, -1], [18, 0, 1], [16, -1, 0], [0, 0, -1], [3, 1, 0], [7, -1, 0], [0, 0, 1], [7, -1, 0], [1, -1, 0], [17, 0, -1], [5, -1, 0], [0, 0, 1], [18, 0, 1], [12, -1, 0], [18, -1, 0], [10, 1, 0], [5, 0, -1], [14, 1, 0], [1, 0, -1], [2, 0, -1], [5, 0, -1], [4, 0, -1], [9, 0, -1], [4, 1, 0], [4, 1, 0], [6, 0, -1], [9, 1, 0], [6, 1, 0], [12, -1, 0], [18, 0, -1], [8, -1, 0], [18, -1, 0], [12, 0, 1], [5, 1, 0], [19, 0, 1], [4, 0, 1], [19, 0, -1], [9, -1, 0], [2, -1, 0], [15, -1, 0], [2, 1, 0], [14, 1, 0], [6, -1, 0], [12, 0, -1], [14, 1, 0], [9, 1, 0], [16, 0, -1], [15, -1, 0], [11, 0, -1], [15, 0, 1], [2, 0, 1], [2, 1, 0], [14, -1, 0], [9, -1, 0], [6, -1, 0], [17, 1, 0]]}, {"size": 9, "exitRow": 4, "cars": [{"r": 3, "c": 5, "len": 2, "dir": "h"}, {"r": 0, "c": 3, "len": 2, "dir": "v"}, {"r": 6, "c": 6, "len": 2, "dir": "v"}, {"r": 0, "c": 7, "len": 3, "dir": "v"}, {"r": 5, "c": 8, "len": 3, "dir": "v"}, {"r": 2, "c": 3, "len": 2, "dir": "v"}, {"r": 0, "c": 0, "len": 2, "dir": "h"}, {"r": 5, "c": 1, "len": 3, "dir": "v"}, {"r": 3, "c": 1, "len": 2, "dir": "v"}, {"r": 1, "c": 0, "len": 3, "dir": "h"}, {"r": 0, "c": 6, "len": 2, "dir": "v"}, {"r": 8, "c": 4, "len": 2, "dir": "h"}, {"r": 4, "c": 2, "len": 2, "dir": "v"}, {"r": 0, "c": 5, "len": 2, "dir": "v"}, {"r": 4, "c": 0, "len": 3, "dir": "v"}, {"r": 8, "c": 1, "len": 2, "dir": "h"}, {"r": 8, "c": 6, "len": 2, "dir": "h"}, {"r": 0, "c": 4, "len": 2, "dir": "v"}, {"r": 6, "c": 3, "len": 2, "dir": "v"}, {"r": 4, "c": 4, "len": 2, "dir": "v"}], "solution": [[4, 0, -1], [18, 1, 0], [19, 0, 1], [19, 1, 0], [15, 0, -1], [6, 0, 1], [19, -1, 0], [10, 1, 0], [8, -1, 0], [3, 1, 0], [5, 0, -1], [3, -1, 0], [16, 0, 1], [1, 1, 0], [14, 1, 0], [18, 0, -1], [1, 1, 0], [8, 0, -1], [19, 0, -1], [2, 1, 0], [4, 0, 1], [12, 1, 0], [8, 0, 1], [12, 0, 1], [19, 0, 1], [0, 0, 1], [0, 0, 1], [18, -1, 0], [12, -1, 0], [6, 0, -1], [9, 0, 1], [2, -1, 0], [12, 0, 1], [11, 0, 1], [14, -1, 0], [0, 0, -1], [2, 0, 1], [18, 0, 1], [5, 1, 0], [11, 0, -1], [0, 0, -1], [3, 0, 1], [6, 0, 1], [19, 1, 0], [18, 0, 1], [11, 0, -1], [8, 1, 0], [6, 0, -1], [11, 0, 1], [10, 0, 1], [5, -1, 0], [17, 1, 0], [3, 1, 0], [9, 0, -1], [18, 0, -1], [10, 1, 0], [12, 1, 0], [14, 1, 0], [0, 1, 0], [2, 0, -1], [11, -1, 0], [10, 0, -1], [3, 1, 0], [17, 1, 0], [11, 1, 0], [12, -1, 0], [17, 0, 1], [18, 0, 1], [16, 0, -1], [0, 0, 1], [17, 0, -1], [4, 1, 0], [3, -1, 0], [19, -1, 0], [13, 0, -1], [14, -1, 0], [11, 0, -1], [5, 1, 0], [3, 0, -1], [11, 0, 1], [0, 1, 0], [9, 1, 0], [11, 0, -1], [3, -1, 0], [2, 0, 1], [10, -1, 0], [11, 0, 1], [19, 1, 0], [3, 0, 1], [0, 0, 1], [19, 1, 0], [15, 0, 1], [11, 0, -1], [0, 0, -1], [10, -1, 0], [13, 0, -1], [7, 0, 1], [19, -1, 0], [17, 0, 1], [6, 0, 1], [0, 0, 1], [6, 1, 0], [8, 1, 0], [10, 1, 0], [14, -1, 0], [10, 1, 0], [3, 0, -1], [16, 0, -1], [18, 0, -1], [17, 1, 0], [2, 0, -1], [13, 0, 1], [10, 1, 0], [10, 1, 0], [2, 0, 1], [8, -1, 0], [16, 0, 1], [13, 0, 1], [2, 0, -1], [0, -1, 0], [13, 0, -1], [6, 0, -1], [3, 1, 0], [1, 1, 0], [12, -1, 0]]}];
-const NLEVELS = LEVELS.length;
-const $ = s => document.querySelector(s);
-const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
-const ST = { lv: 0, cars: [], start: [], path: [], made: [], sel: null, history: [], moves: 0,
-  t0: null, finished: false, hints: 0, levelResults: [], levelMoves: 0, hintUsed: false };
-
-function cellsOf(c, r = c.r, col = c.c) {
-  const out = [];
-  for (let k = 0; k < c.len; k++) out.push(c.dir === 'h' ? [r, col + k] : [r + k, col]);
-  return out;
-}
-function canPlace(cars, i, r, c) {
-  const size = LEVELS[ST.lv].size;
-  const car = cars[i];
-  for (const [rr, cc] of cellsOf(car, r, c)) {
-    if (rr < 0 || cc < 0 || rr >= size || cc >= size) return false;
-    for (let j = 0; j < cars.length; j++) {
-      if (j === i) continue;
-      if (cellsOf(cars[j]).some(([a, b]) => a === rr && b === cc)) return false;
-    }
-  }
-  return true;
-}
-function isWin(cars) {
-  const t = cars[0], size = LEVELS[ST.lv].size;
-  return t.r === ST.exitRow && t.c + t.len === size;
-}
-
-function load(i) {
-  ST.lv = i;
-  const lvl = LEVELS[i];
-  ST.cars = lvl.cars.map(c => ({ ...c }));
-  ST.start = lvl.cars.map(c => ({ ...c }));
-  ST.exitRow = lvl.exitRow;
-  ST.path = lvl.solution;
-  ST.history = [];
-  ST.made = [];
-  ST.moves = 0;
-  ST.sel = null;
-  ST.hintUsed = false;
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  $('#btn-next').disabled = true;
-  $('#btn-next').textContent = i + 1 < NLEVELS ? 'Siguiente' : 'Ver resultado';
-  $('#end').hidden = true;
-  if (!ST.t0) ST.t0 = Date.now();
-  render();
-}
-
-function render() {
-  const lvl = LEVELS[ST.lv], size = lvl.size, cell = 100 / size;
-  const b = $('#board');
-  b.innerHTML = '';
-  ST.cars.forEach((c, i) => {
-    const el = document.createElement('div');
-    el.className = 'car' + (i === 0 ? ' target' : ` c${(i - 1) % 8}`) + (ST.sel === i ? ' sel' : '');
-    el.dataset.i = i;
-    el.style.left = (c.c * cell) + '%';
-    el.style.top = (c.r * cell) + '%';
-    el.style.width = (c.dir === 'h' ? c.len * cell : cell) + '%';
-    el.style.height = (c.dir === 'v' ? c.len * cell : cell) + '%';
-    el.textContent = i === 0 ? 'ROJO' : String(i);
-    el.setAttribute('aria-label', i === 0 ? 'Coche rojo' : `Vehículo ${i}`);
-    b.appendChild(el);
-  });
-  const ex = document.createElement('div');
-  ex.id = 'exit';
-  ex.style.left = 'calc(100% + 4px)';
-  ex.style.top = (ST.exitRow * cell) + '%';
-  ex.style.width = '14px';
-  ex.style.height = cell + '%';
-  b.appendChild(ex);
-  $('#prog').textContent = `Nivel ${ST.lv + 1} de ${NLEVELS} (${size}×${size})`;
-  $('#btn-undo').disabled = ST.history.length === 0;
-}
-
-function onPath() {
-  return ST.made.every((m, k) => ST.path[k] && ST.path[k][0] === m[0] && ST.path[k][1] === m[1] && ST.path[k][2] === m[2]);
-}
-function move(i, dr, dc) {
-  if (isWin(ST.cars)) return false;
-  const c = ST.cars[i];
-  const nr = c.r + dr, nc = c.c + dc;
-  if (!canPlace(ST.cars, i, nr, nc)) return false;
-  ST.history.push(ST.cars.map(x => ({ ...x })));
-  ST.made.push([i, dr, dc]);
-  ST.cars[i] = { ...c, r: nr, c: nc };
-  ST.moves++;
-  ST.sel = i;
-  render();
-  if (isWin(ST.cars)) onWin();
-  return true;
-}
-
-function onWin() {
-  $('#msg').textContent = `¡Nivel superado en ${ST.moves} movimientos!`;
-  $('#msg').className = 'msg ok';
-  ST.levelResults.push({ moves: ST.moves, hint: ST.hintUsed });
-  $('#btn-next').disabled = false;
-  ST.sel = null;
-  render();
-}
-
-function undo() {
-  if (!ST.history.length) return;
-  ST.cars = ST.history.pop();
-  ST.made.pop();
-  ST.moves = Math.max(0, ST.moves - 1);
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  $('#btn-next').disabled = true;
-  render();
-}
-
-function resetLevel() {
-  ST.cars = ST.start.map(c => ({ ...c }));
-  ST.history = []; ST.made = []; ST.moves = 0; ST.sel = null;
-  $('#msg').textContent = ''; $('#msg').className = 'msg';
-  $('#btn-next').disabled = true;
-  render();
-}
-
-function hint() {
-  // La pista sigue la solución guardada solo mientras el jugador vaya por ella.
-  if (!onPath()) {
-    $('#msg').textContent = 'Te has desviado de la solución guardada. Reinicia el nivel para ver la pista desde el principio.';
-    $('#msg').className = 'msg';
-    return;
-  }
-  const next = ST.path[ST.made.length];
-  if (!next) return;
-  ST.hints++;
-  ST.hintUsed = true;
-  const [i, dr, dc] = next;
-  const name = i === 0 ? 'el coche rojo' : `el vehículo ${i}`;
-  const dirTxt = dr === 0 ? (dc > 0 ? 'a la derecha' : 'a la izquierda') : (dr > 0 ? 'hacia abajo' : 'hacia arriba');
-  $('#msg').textContent = `Pista: mueve ${name} una casilla ${dirTxt}.`;
-  $('#msg').className = 'msg';
-  ST.sel = i;
-  render();
-}
-
-function step(dr, dc) {
-  if (ST.sel === null || isWin(ST.cars)) return;
-  move(ST.sel, dr, dc);
-}
-
-$('#board').addEventListener('click', e => {
-  const el = e.target.closest('.car');
-  if (!el) return;
-  ST.sel = +el.dataset.i;
-  render();
-});
-let drag = null;
-$('#board').addEventListener('pointerdown', e => {
-  const el = e.target.closest('.car');
-  if (!el) return;
-  ST.sel = +el.dataset.i;
-  const size = $('#board').getBoundingClientRect().width / LEVELS[ST.lv].size;
-  drag = { i: ST.sel, x: e.clientX, y: e.clientY, cell: size, acc: { r: 0, c: 0 } };
-  render();
-});
-$('#board').addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = Math.trunc((e.clientX - drag.x) / drag.cell);
-  const dy = Math.trunc((e.clientY - drag.y) / drag.cell);
-  const wantC = dx - drag.acc.c, wantR = dy - drag.acc.r;
-  // Una casilla por paso, en el eje dominante del arrastre.
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    if (wantC !== 0 && move(drag.i, 0, Math.sign(wantC))) drag.acc.c += Math.sign(wantC);
-  } else {
-    if (wantR !== 0 && move(drag.i, Math.sign(wantR), 0)) drag.acc.r += Math.sign(wantR);
-  }
-});
-const endDrag = () => { drag = null; };
-$('#board').addEventListener('pointerup', endDrag);
-$('#board').addEventListener('pointercancel', endDrag);
-
-document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => {
-  const [dr, dc] = b.dataset.d.split(',').map(Number);
-  step(dr, dc);
-}));
-document.addEventListener('keydown', e => {
-  if(document.getElementById('aparcar').hidden) return;
-  const map = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-  if (map[e.key]) { e.preventDefault(); step(...map[e.key]); }
-});
-
-$('#btn-undo').onclick = undo;
-$('#btn-reset').onclick = resetLevel;
-$('#btn-hint').onclick = hint;
-$('#btn-next').onclick = () => {
-  if (ST.lv + 1 >= NLEVELS) finish();
-  else load(ST.lv + 1);
-};
-$('#btn-new').onclick = () => {
-  ST.levelResults = []; ST.hints = 0; ST.t0 = null; ST.finished = false;
-  $('#board').style.display = '';
-  load(0);
-};
-
-function finish() {
-  ST.finished = true;
-  const total = Math.round((Date.now() - ST.t0) / 1000);
-  $('#board').style.display = 'none';
-  $('#btn-next').disabled = true;
-  $('#timer').textContent = fmt(total);
-  $('#prog').textContent = 'Terminado';
-  const solved = ST.levelResults.length;
-  const avgMoves = solved ? Math.round(ST.levelResults.reduce((a, r) => a + r.moves, 0) / solved) : 0;
-  const end = $('#end');
-  end.hidden = false;
-  end.innerHTML =
-    `<h2>Resultado</h2>` +
-    `<p class="sum">Has superado ${solved} de ${NLEVELS} niveles en ${fmt(total)}.</p>` +
-    `<p class="muted">Movimientos medios por nivel: ${avgMoves}. Pistas usadas: ${ST.hints}.</p>` +
-    `<div class="tools"><button class="primary" id="again">Jugar otra vez</button></div>`;
-  $('#again').onclick = () => { $('#btn-new').click(); };
-}
-
-setInterval(() => {
-  if (ST.t0 && !ST.finished) $('#timer').textContent = fmt(Math.round((Date.now() - ST.t0) / 1000));
-}, 1000);
-
-load(0);
-
 })();
 </script>
 <script>
@@ -1832,6 +1396,107 @@ setInterval(() => {
 }, 1000);
 
 setup(0);
+})();
+</script>
+<script>
+(() => {
+const COLORES = ['#e5484d', '#3b82f6', '#22c55e', '#eab308'];
+const NOMBRES = ['rojo', 'azul', 'verde', 'amarillo'];
+const BARRAS = 5, POR_COLOR = 8, CAPACIDAD = 8;
+const TAMANOS = [7, 7, 6, 6, 6];
+const $ = s => document.querySelector(s);
+let barras = [], sel = null, movs = 0, ganado = false, historial = [];
+
+function mezclar(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function resuelta(bar) { return bar.length > 0 && bar.every(c => c === bar[0]); }
+function gana() {
+  const vistos = new Set();
+  for (const b of barras) {
+    if (!b.length) continue;
+    if (!resuelta(b) || vistos.has(b[0])) return false;
+    vistos.add(b[0]);
+  }
+  return true;
+}
+function nueva() {
+  const pool = [];
+  for (let c = 0; c < COLORES.length; c++) for (let k = 0; k < POR_COLOR; k++) pool.push(c);
+  mezclar(pool);
+  const tam = mezclar(TAMANOS.slice());
+  barras = [];
+  let p = 0;
+  for (let b = 0; b < BARRAS; b++) { barras.push(pool.slice(p, p + tam[b])); p += tam[b]; }
+  sel = null; movs = 0; ganado = false; historial = [];
+  $('#an-msg').textContent = '';
+  dibujar();
+}
+function dibujar() {
+  const cont = $('#an-board');
+  cont.innerHTML = '';
+  barras.forEach((bar, i) => {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'an-tube' + (sel === i ? ' sel' : '') + (resuelta(bar) ? ' done' : '');
+    const sup = bar.length ? ', superior ' + NOMBRES[bar[bar.length - 1]] : ', vacía';
+    t.setAttribute('aria-label', `Barra ${i + 1}: ${bar.length} anillos${sup}`);
+    bar.forEach((c, k) => {
+      const r = document.createElement('span');
+      r.className = 'an-ring' + (sel === i && k === bar.length - 1 ? ' lift' : '');
+      r.style.borderColor = COLORES[c];
+      t.appendChild(r);
+    });
+    t.addEventListener('click', () => tocar(i));
+    cont.appendChild(t);
+  });
+  $('#an-moves').textContent = 'Movimientos: ' + movs;
+  $('#an-undo').disabled = historial.length === 0 || ganado;
+}
+function tocar(i) {
+  if (ganado) return;
+  if (sel === null) {
+    if (barras[i].length) sel = i;
+    dibujar();
+    return;
+  }
+  if (sel === i) { sel = null; dibujar(); return; }
+  const origen = barras[sel], destino = barras[i];
+  if (destino.length >= CAPACIDAD) {
+    $('#an-msg').textContent = 'Esa barra está llena.';
+    sel = null; dibujar();
+    return;
+  }
+  historial.push(barras.map(b => b.slice()));
+  destino.push(origen.pop());
+  movs++;
+  sel = null;
+  const msg = $('#an-msg');
+  msg.textContent = '';
+  if (gana()) {
+    ganado = true;
+    const s = document.createElement('span');
+    s.className = 'an-win';
+    s.textContent = `¡Lo has conseguido en ${movs} movimientos!`;
+    msg.appendChild(s);
+  }
+  dibujar();
+}
+function deshacer() {
+  if (!historial.length || ganado) return;
+  barras = historial.pop();
+  movs--;
+  sel = null;
+  $('#an-msg').textContent = '';
+  dibujar();
+}
+$('#an-new').addEventListener('click', nueva);
+$('#an-undo').addEventListener('click', deshacer);
+nueva();
 })();
 </script>
 </body></html>
