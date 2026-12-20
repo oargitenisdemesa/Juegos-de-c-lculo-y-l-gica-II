@@ -84,7 +84,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 <header>
   <h1>Lógica y cálculo</h1>
-  <p>Nueve juegos de lógica y cálculo, cada uno en nivel fácil. El tiempo previsto es de unos 60 minutos para una persona con ritmo normal.</p>
+  <p>Diez juegos de lógica y cálculo, cada uno en nivel fácil. El tiempo previsto es de unos 60 minutos para una persona con ritmo normal.</p>
 </header>
 
 <nav class="tabs" aria-label="Juegos">
@@ -98,6 +98,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="klotski" aria-pressed="false">Klotski</button>
   <button data-tab="anillos" aria-pressed="false">Anillos de colores</button>
   <button data-tab="c4r" aria-pressed="false">Cuatro en raya</button>
+  <button data-tab="euclidea" aria-pressed="false">Construcciones</button>
 </nav>
 
 <section id="logica" class="game">
@@ -421,6 +422,260 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     <span>Empates: <b id="c4-sd">0</b></span>
   </div>
 </section>
+<style>
+#euclidea .eu-canvas{display:block;width:100%;aspect-ratio:1;max-width:520px;margin:0 auto;border-radius:14px;background:var(--card);border:1px solid var(--line);touch-action:none;cursor:crosshair}
+#euclidea .eu-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#euclidea .eu-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#euclidea .eu-goal{margin:12px 0 0;font-weight:600;text-align:center}
+#euclidea .eu-status{min-height:1.5em;margin:6px 0 0;color:var(--muted);text-align:center}
+#euclidea .eu-status.ok{color:var(--ok);font-weight:700}
+</style>
+<section id="euclidea" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Verás dos puntos dados (A y B). Tu objetivo es construir un punto concreto que aparece descrito debajo del tablero.</li>
+      <li>Solo puedes usar rectas, que pasan por dos puntos, y circunferencias, que tienen un centro y un punto del borde.</li>
+      <li>Pulsa Recta o Circunferencia y luego elige los puntos. Los puntos nuevos aparecen al tocar las intersecciones marcadas con círculo discontinuo.</li>
+      <li>Cuando el punto objetivo exista, el nivel queda superado. Hay 4 niveles.</li>
+    </ol>
+    <p>Consejo: las circunferencias con centro en A que pasen por B, y al revés, suelen dar puntos útiles.</p>
+  </details>
+  <p class="rules">Construye un punto concreto usando solo rectas y circunferencias. Hay 4 niveles.</p>
+  <div class="bar"><span id="eu-lname">Nivel</span><span></span></div>
+  <canvas id="eu-c" class="eu-canvas" aria-label="Tablero de construcción"></canvas>
+  <div class="eu-tools" role="toolbar" aria-label="Herramientas">
+    <button id="eu-bl" aria-pressed="false">Recta</button>
+    <button id="eu-bc" aria-pressed="false">Circunferencia</button>
+    <button id="eu-bx">Cancelar selección</button>
+    <button id="eu-bu">Deshacer</button>
+    <button id="eu-bh" aria-pressed="false">Pista</button>
+    <button id="eu-br">Reiniciar nivel</button>
+  </div>
+  <div class="eu-nav">
+    <button id="eu-bp">← Anterior</button>
+    <button id="eu-bn" class="primary">Siguiente →</button>
+  </div>
+  <p class="eu-goal" id="eu-goal"></p>
+  <p class="eu-status" id="eu-status" aria-live="polite"></p>
+</section>
+<script>
+(() => {
+  const LEVELS = [
+    { name: 'Nivel 1 · Punto medio', given: [[-4, -2], [3, 1]],
+      goal: 'Construye el punto medio del segmento AB.',
+      targets: g => [[(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2]] },
+    { name: 'Nivel 2 · Triángulo equilátero', given: [[-3, -2], [3, -2]],
+      goal: 'Construye el tercer vértice de un triángulo equilátero con lado AB.',
+      targets: () => { const h = 3 * Math.sqrt(3); return [[0, -2 + h], [0, -2 - h]]; } },
+    { name: 'Nivel 3 · Cuadrado', given: [[-3, -2], [1, -2]],
+      goal: 'Construye un vértice del cuadrado que tiene a AB como lado.',
+      targets: () => [[1, 2], [-3, 2], [1, -6], [-3, -6]] },
+    { name: 'Nivel 4 · Doblar un segmento', given: [[-4, -1], [0, 1]],
+      goal: 'Prolonga AB más allá de B hasta un punto a la misma distancia que AB.',
+      targets: g => [[2 * g[1][0] - g[0][0], 2 * g[1][1] - g[0][1]]] }
+  ];
+  const cv = document.getElementById('eu-c'), ctx = cv.getContext('2d');
+  const HIT = 0.5;
+  let W = 1, H = 1, S = 20, dpr = 1;
+  let lvl = 0, st, hist = [], tool = 'none', pending = [], hint = false, solved = false, hover = null, mouse = null;
+
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const cross = (u, v) => u.x * v.y - u.y * v.x;
+
+  function load(i) {
+    lvl = (i + LEVELS.length) % LEVELS.length;
+    st = { P: LEVELS[lvl].given.map(([x, y]) => ({ x, y, g: true })), L: [], C: [] };
+    tool = 'none'; pending = []; hist = []; hint = false; hover = null;
+    checkWin(); ui(); draw();
+  }
+  function snap() { hist.push(JSON.stringify(st)); if (hist.length > 200) hist.shift(); }
+  function undo() {
+    if (!hist.length) return;
+    st = JSON.parse(hist.pop()); pending = []; checkWin(); ui(); draw();
+  }
+  function objs() {
+    const o = [], P = st.P;
+    for (const [a, b] of st.L) o.push({ t: 'l', p: P[a], q: P[b] });
+    for (const [c, e] of st.C) o.push({ t: 'c', c: P[c], r: dist(P[c], P[e]) });
+    return o;
+  }
+  function lineLine(a, b) {
+    const d1 = { x: a.q.x - a.p.x, y: a.q.y - a.p.y }, d2 = { x: b.q.x - b.p.x, y: b.q.y - b.p.y };
+    const den = cross(d1, d2); if (Math.abs(den) < 1e-12) return [];
+    const w = { x: b.p.x - a.p.x, y: b.p.y - a.p.y }; const t = cross(w, d2) / den;
+    return [{ x: a.p.x + t * d1.x, y: a.p.y + t * d1.y }];
+  }
+  function lineCirc(l, c) {
+    const d = { x: l.q.x - l.p.x, y: l.q.y - l.p.y }, f = { x: l.p.x - c.c.x, y: l.p.y - c.c.y };
+    const A = d.x * d.x + d.y * d.y, B = 2 * (f.x * d.x + f.y * d.y), C = f.x * f.x + f.y * f.y - c.r * c.r;
+    const disc = B * B - 4 * A * C; if (disc < 0 || A < 1e-12) return [];
+    const sq = Math.sqrt(disc);
+    return [(-B - sq) / (2 * A), (-B + sq) / (2 * A)].map(t => ({ x: l.p.x + t * d.x, y: l.p.y + t * d.y }));
+  }
+  function circCirc(a, b) {
+    const dv = { x: b.c.x - a.c.x, y: b.c.y - a.c.y }, d = Math.hypot(dv.x, dv.y);
+    if (d < 1e-9 || d > a.r + b.r + 1e-9 || d < Math.abs(a.r - b.r) - 1e-9) return [];
+    const aa = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, a.r * a.r - aa * aa));
+    const ux = dv.x / d, uy = dv.y / d, mx = a.c.x + aa * ux, my = a.c.y + aa * uy;
+    return [{ x: mx - h * uy, y: my + h * ux }, { x: mx + h * uy, y: my - h * ux }];
+  }
+  function inter(a, b) {
+    if (a.t === 'l' && b.t === 'l') return lineLine(a, b);
+    if (a.t === 'l') return lineCirc(a, b);
+    if (b.t === 'l') return lineCirc(b, a);
+    return circCirc(a, b);
+  }
+  function cands() {
+    const O = objs(), out = [];
+    for (let i = 0; i < O.length; i++) for (let j = i + 1; j < O.length; j++)
+      for (const p of inter(O[i], O[j])) {
+        if (st.P.some(q => dist(q, p) < 1e-4) || out.some(q => dist(q, p) < 1e-4)) continue;
+        out.push(p);
+      }
+    return out;
+  }
+  function nearest(list, x, y) {
+    let best = -1, bd = HIT;
+    list.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function checkWin() {
+    const T = LEVELS[lvl].targets(LEVELS[lvl].given);
+    solved = T.some(t => st.P.some(p => Math.hypot(p.x - t[0], p.y - t[1]) < 0.06));
+  }
+  function onPick(x, y) {
+    let id = nearest(st.P, x, y);
+    if (id < 0) {
+      const C = cands(); const k = nearest(C, x, y);
+      if (k < 0) return;
+      snap(); st.P.push({ x: C[k].x, y: C[k].y }); id = st.P.length - 1;
+    }
+    if (tool === 'none') { checkWin(); ui(); draw(); return; }
+    if (pending.includes(id)) return;
+    pending.push(id);
+    if (tool === 'line' && pending.length === 2) {
+      const [a, b] = pending; pending = [];
+      if (!st.L.some(([p, q]) => (p === a && q === b) || (p === b && q === a))) { snap(); st.L.push([a, b]); }
+    } else if (tool === 'circle' && pending.length === 2) {
+      const [c, e] = pending; pending = [];
+      if (!st.C.some(([p, q]) => p === c && q === e)) { snap(); st.C.push([c, e]); }
+    }
+    checkWin(); ui(); draw();
+  }
+  function setTool(t) { tool = tool === t ? 'none' : t; pending = []; ui(); draw(); }
+  function ui() {
+    const L = LEVELS[lvl];
+    document.getElementById('eu-lname').textContent = L.name;
+    document.getElementById('eu-goal').textContent = L.goal;
+    document.getElementById('eu-bl').setAttribute('aria-pressed', tool === 'line');
+    document.getElementById('eu-bc').setAttribute('aria-pressed', tool === 'circle');
+    document.getElementById('eu-bh').setAttribute('aria-pressed', hint);
+    document.getElementById('eu-bu').disabled = !hist.length;
+    const s = document.getElementById('eu-status');
+    if (solved) { s.textContent = '¡Nivel completado! Pasa al siguiente.'; s.className = 'eu-status ok'; }
+    else {
+      s.className = 'eu-status';
+      if (tool === 'line') s.textContent = pending.length ? 'Elige el segundo punto de la recta.' : 'Elige dos puntos para trazar una recta.';
+      else if (tool === 'circle') s.textContent = pending.length ? 'Elige un punto de la circunferencia (el radio).' : 'Elige el centro de la circunferencia.';
+      else s.textContent = 'Elige una herramienta. Los puntos con círculo discontinuo se añaden al tocarlos.';
+    }
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    S = Math.min(W, H) / 18; draw();
+  }
+  const px = (x, y) => [W / 2 + x * S, H / 2 - y * S];
+  function draw() {
+    if (!W || !H) return;
+    const css = getComputedStyle(document.getElementById('euclidea'));
+    const v = n => css.getPropertyValue(n).trim();
+    const cFg = v('--fg'), cMuted = v('--muted'), cAcc = v('--accent'), cOk = v('--ok'), cGrid = v('--line');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const nx = Math.floor(W / 2 / S) + 1, ny = Math.floor(H / 2 / S) + 1;
+    ctx.fillStyle = cGrid;
+    for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) { const [a, b] = px(i, j); ctx.beginPath(); ctx.arc(a, b, 1.2, 0, Math.PI * 2); ctx.fill(); }
+
+    ctx.lineWidth = 2; ctx.strokeStyle = cFg;
+    for (const [a, b] of st.L) {
+      const p = st.P[a], q = st.P[b], dx = q.x - p.x, dy = q.y - p.y, m = Math.hypot(dx, dy) || 1;
+      const e = 60 / m;
+      const A = px(p.x - dx * e, p.y - dy * e), B = px(p.x + dx * e, p.y + dy * e);
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+    }
+    ctx.strokeStyle = cAcc;
+    for (const [c, e] of st.C) {
+      const o = st.P[c], r = dist(o, st.P[e]), [x, y] = px(o.x, o.y);
+      ctx.beginPath(); ctx.arc(x, y, r * S, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (tool === 'line' && pending.length === 1 && mouse) {
+      const p = st.P[pending[0]], [a, b] = px(p.x, p.y), [c, d] = px(mouse.x, mouse.y);
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = cMuted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const C = cands();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = cMuted; ctx.lineWidth = 1.5;
+    C.forEach((p, i) => {
+      const [x, y] = px(p.x, p.y);
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
+      if (hover && hover.type === 'c' && hover.i === i) {
+        ctx.setLineDash([]); ctx.strokeStyle = cAcc; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = cMuted;
+      }
+    });
+    ctx.setLineDash([]);
+    if (hint) {
+      ctx.strokeStyle = cAcc; ctx.lineWidth = 2; ctx.setLineDash([2, 4]);
+      for (const t of LEVELS[lvl].targets(LEVELS[lvl].given)) { const [x, y] = px(t[0], t[1]); ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+    const letters = 'ABCDEFGHIJKLMNOP';
+    st.P.forEach((p, i) => {
+      const [x, y] = px(p.x, p.y);
+      if (p.g) {
+        ctx.fillStyle = cFg; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '600 13px Inter,system-ui,sans-serif'; ctx.fillText(letters[i], x + 8, y - 8);
+      } else {
+        ctx.fillStyle = cOk; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      if (pending.includes(i)) { ctx.strokeStyle = cAcc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke(); }
+      if (hover && hover.type === 'p' && hover.i === i) { ctx.strokeStyle = cAcc; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.stroke(); }
+    });
+  }
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left - W / 2) / S, y: -(e.clientY - r.top - H / 2) / S };
+  }
+  cv.addEventListener('pointermove', e => {
+    mouse = toWorld(e);
+    const id = nearest(st.P, mouse.x, mouse.y);
+    hover = id >= 0 ? { type: 'p', i: id } : null;
+    if (hover === null) { const k = nearest(cands(), mouse.x, mouse.y); if (k >= 0) hover = { type: 'c', i: k }; }
+    draw();
+  });
+  cv.addEventListener('pointerleave', () => { mouse = null; hover = null; draw(); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const w = toWorld(e); onPick(w.x, w.y); });
+
+  document.getElementById('eu-bl').onclick = () => setTool('line');
+  document.getElementById('eu-bc').onclick = () => setTool('circle');
+  document.getElementById('eu-bx').onclick = () => { tool = 'none'; pending = []; ui(); draw(); };
+  document.getElementById('eu-bu').onclick = undo;
+  document.getElementById('eu-bh').onclick = () => { hint = !hint; ui(); draw(); };
+  document.getElementById('eu-br').onclick = () => load(lvl);
+  document.getElementById('eu-bp').onclick = () => load(lvl - 1);
+  document.getElementById('eu-bn').onclick = () => load(lvl + 1);
+  window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv);
+
+  load(0);
+  resize();
+})();
+</script>
 <script>
 const $ = s => document.querySelector(s);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
