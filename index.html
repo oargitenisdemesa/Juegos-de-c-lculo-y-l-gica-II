@@ -1,4 +1,16 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#aparcar .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+#c4r .c4-board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:#2b4fa0;padding:10px;border-radius:16px;width:100%;max-width:420px;margin:0 auto}
+#c4r .c4-col{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;cursor:pointer;background:transparent;border:none;padding:0;min-height:0}
+#c4r .c4-col:disabled{cursor:default}
+#c4r .c4-cell{aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+#c4r .c4-cell.p1{background:#e5484d}
+#c4r .c4-cell.p2{background:#eab308}
+#c4r .c4-cell.win{outline:3px solid #fff;outline-offset:-3px}
+#c4r .c4-col:not(:disabled):hover .c4-cell:not(.p1):not(.p2){background:#ffffff40}
+#c4r .c4-status{min-height:1.6em;margin:8px 0 14px;font-weight:600;text-align:center}
+#c4r .c4-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:6px}
+#c4r .c4-scores{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:14px;color:var(--muted)}
+#c4r .c4-scores b{color:var(--fg)}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Lógica y cálculo</title>
@@ -85,6 +97,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="razona" aria-pressed="false">Razonamiento</button>
   <button data-tab="klotski" aria-pressed="false">Klotski</button>
   <button data-tab="anillos" aria-pressed="false">Anillos de colores</button>
+  <button data-tab="c4r" aria-pressed="false">Cuatro en raya</button>
 </nav>
 
 <section id="logica" class="game">
@@ -383,6 +396,30 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     <button id="an-new" class="primary">Nueva partida</button>
   </div>
   <p id="an-msg" class="msg" aria-live="polite"></p>
+</section>
+<section id="c4r" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>El tablero tiene 7 columnas y 6 filas. Pulsa una columna para dejar caer tu ficha.</li>
+      <li>Rojo y amarillo juegan por turnos.</li>
+      <li>Gana quien consiga alinear 4 fichas en horizontal, vertical o diagonal.</li>
+      <li>Puedes jugar dos personas o contra la máquina.</li>
+    </ol>
+  </details>
+  <p class="rules">Alinea cuatro fichas de tu color antes que tu rival.</p>
+  <div class="row">
+    <button id="c4-mode-pvp" aria-pressed="true">Dos jugadores</button>
+    <button id="c4-mode-cpu" aria-pressed="false">Contra la máquina</button>
+    <button id="c4-reset" class="primary">Nueva partida</button>
+  </div>
+  <div class="c4-status" id="c4-status" aria-live="polite"></div>
+  <div class="c4-board" id="c4-board" role="group" aria-label="Tablero de cuatro en raya"></div>
+  <div class="c4-scores">
+    <span><span class="c4-dot" style="background:#e5484d"></span>Rojo: <b id="c4-s1">0</b></span>
+    <span><span class="c4-dot" style="background:#eab308"></span>Amarillo: <b id="c4-s2">0</b></span>
+    <span>Empates: <b id="c4-sd">0</b></span>
+  </div>
 </section>
 <script>
 const $ = s => document.querySelector(s);
@@ -1497,6 +1534,106 @@ function deshacer() {
 $('#an-new').addEventListener('click', nueva);
 $('#an-undo').addEventListener('click', deshacer);
 nueva();
+})();
+</script>
+<script>
+(() => {
+  const ROWS = 6, COLS = 7;
+  const $ = s => document.querySelector(s);
+  let grid, turn, over, vsCpu = false;
+  const score = { 1: 0, 2: 0, draw: 0 };
+  const boardEl = $('#c4-board');
+  const statusEl = $('#c4-status');
+
+  function empty() { return Array.from({ length: ROWS }, () => Array(COLS).fill(0)); }
+  function drop(g, c, p) {
+    for (let r = ROWS - 1; r >= 0; r--) if (g[r][c] === 0) { g[r][c] = p; return r; }
+    return -1;
+  }
+  function winCells(g, r, c, p) {
+    for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
+      const cells = [[r, c]];
+      for (const s of [1, -1]) {
+        let rr = r + dr * s, cc = c + dc * s;
+        while (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && g[rr][cc] === p) {
+          cells.push([rr, cc]); rr += dr * s; cc += dc * s;
+        }
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return null;
+  }
+  function legalCols(g) { return [...Array(COLS).keys()].filter(c => g[0][c] === 0); }
+  function cpuMove(g) {
+    const legal = legalCols(g);
+    for (const p of [2, 1]) {
+      for (const c of legal) {
+        const t = g.map(row => row.slice());
+        const r = drop(t, c, p);
+        if (winCells(t, r, c, p)) return c;
+      }
+    }
+    const pool = legal.slice().sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3)).slice(0, 3);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function updateStatus() {
+    const who = turn === 1 ? 'Rojo' : 'Amarillo';
+    const color = turn === 1 ? '#e5484d' : '#eab308';
+    if (over === 'draw') statusEl.textContent = '¡Empate!';
+    else if (over) statusEl.innerHTML = `<span class="c4-dot" style="background:${over === 1 ? '#e5484d' : '#eab308'}"></span>¡Gana ${over === 1 ? 'Rojo' : 'Amarillo'}!`;
+    else statusEl.innerHTML = `<span class="c4-dot" style="background:${color}"></span>Turno de ${who}${vsCpu && turn === 2 ? ' (máquina)' : ''}`;
+    $('#c4-s1').textContent = score[1];
+    $('#c4-s2').textContent = score[2];
+    $('#c4-sd').textContent = score.draw;
+  }
+  function render(winners) {
+    boardEl.innerHTML = '';
+    for (let c = 0; c < COLS; c++) {
+      const col = document.createElement('button');
+      col.type = 'button';
+      col.className = 'c4-col';
+      col.setAttribute('aria-label', `Columna ${c + 1}`);
+      col.disabled = !!over || grid[0][c] !== 0 || (vsCpu && turn === 2);
+      col.addEventListener('click', () => play(c));
+      for (let r = 0; r < ROWS; r++) {
+        const cell = document.createElement('div');
+        const v = grid[r][c];
+        cell.className = 'c4-cell' + (v === 1 ? ' p1' : v === 2 ? ' p2' : '');
+        if (winners && winners.some(([wr, wc]) => wr === r && wc === c)) cell.classList.add('win');
+        col.appendChild(cell);
+      }
+      boardEl.appendChild(col);
+    }
+    updateStatus();
+  }
+  function play(c) {
+    if (over || (vsCpu && turn === 2)) return;
+    const r = drop(grid, c, turn);
+    if (r < 0) return;
+    const w = winCells(grid, r, c, turn);
+    if (w) { over = turn; score[turn]++; render(w); return; }
+    if (grid.every(row => row.every(v => v !== 0))) { over = 'draw'; score.draw++; render(); return; }
+    turn = turn === 1 ? 2 : 1;
+    render();
+    if (vsCpu && turn === 2 && !over) {
+      setTimeout(() => { if (!over && turn === 2) play(cpuMove(grid)); }, 350);
+    }
+  }
+  function newGame(keepScore) {
+    grid = empty(); turn = 1; over = false;
+    if (!keepScore) { score[1] = 0; score[2] = 0; score.draw = 0; }
+    render();
+  }
+  function setMode(cpu) {
+    vsCpu = cpu;
+    $('#c4-mode-pvp').setAttribute('aria-pressed', String(!cpu));
+    $('#c4-mode-cpu').setAttribute('aria-pressed', String(cpu));
+    newGame(false);
+  }
+  $('#c4-mode-pvp').addEventListener('click', () => setMode(false));
+  $('#c4-mode-cpu').addEventListener('click', () => setMode(true));
+  $('#c4-reset').addEventListener('click', () => newGame(true));
+  newGame(false);
 })();
 </script>
 </body></html>
