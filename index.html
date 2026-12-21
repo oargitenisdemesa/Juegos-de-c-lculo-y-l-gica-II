@@ -91,14 +91,15 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <button data-tab="logica" aria-pressed="true">Caballeros y escuderos</button>
   <button data-tab="calculo" aria-pressed="false">Cadena de cálculos</button>
   <button data-tab="letras" aria-pressed="false">Letras y números</button>
-  <button data-tab="reglas" aria-pressed="false">Reglas que mandan</button>
   <button data-tab="rayos" aria-pressed="false">Flujo de luz</button>
   <button data-tab="hex" aria-pressed="false">Hexágonos</button>
   <button data-tab="razona" aria-pressed="false">Razonamiento</button>
-  <button data-tab="klotski" aria-pressed="false">Klotski</button>
   <button data-tab="anillos" aria-pressed="false">Anillos de colores</button>
   <button data-tab="c4r" aria-pressed="false">Cuatro en raya</button>
   <button data-tab="euclidea" aria-pressed="false">Construcciones</button>
+  <button data-tab="puentes" aria-pressed="false">Puentes</button>
+  <button data-tab="zbloques" aria-pressed="false">Bloques deslizantes</button>
+  <button data-tab="zhed" aria-pressed="false">Zhed (aprox.)</button>
 </nav>
 
 <section id="logica" class="game">
@@ -186,84 +187,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   <div id="lp-end" class="card end" hidden></div>
 </section>
 
-<style>
-#reglas .rg-hint{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;text-wrap:pretty}
-#reglas .rg-rules{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:12px}
-#reglas .rg-chip{background:var(--bg);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:12px}
-#reglas .rg-board{position:relative;margin:0 auto;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);border-radius:8px}
-#reglas .rg-ent{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.05;overflow:hidden;user-select:none;padding:2px;box-sizing:border-box;border-radius:6px}
-#reglas .rg-txt{background:#ffd84d;color:#2a1f00;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-#reglas .rg-obj{border-radius:10px}
-#reglas .rg-c-baba{background:#8ef0a6;color:#0d2b16}
-#reglas .rg-c-roca{background:#b98a5e;color:#2b1a08}
-#reglas .rg-c-muro{background:#6d6a8a;color:#fff}
-#reglas .rg-c-bandera{background:#ff7a59;color:#2b0d05}
-#reglas .rg-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
-#reglas .rg-empty{visibility:hidden}
-#reglas .rg-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-#reglas .rg-msg{text-align:center;min-height:22px;margin:10px 0 0}
-#reglas .rg-win{color:var(--ok);font-weight:700}
-#reglas .rg-lose{color:var(--bad)}
-.elev-floors{display:flex;flex-direction:column-reverse;gap:6px;max-width:300px;margin:0 auto}
-.floor{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.floor b{font-family:"Space Grotesk",Inter,sans-serif;min-width:2.2ch}
-.cm{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(1.4rem,6vw,2.2rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.8;text-align:right;display:inline-block}
-.cm .line{display:flex;justify-content:flex-end;gap:14px}
-.cm .line span.op{margin-right:auto;color:var(--muted)}
-.cm input{font:inherit;width:1.3ch;text-align:center;border:0;border-bottom:2px solid var(--line);background:transparent;color:var(--fg);padding:0}
-.cm input.ok{color:var(--ok);border-color:var(--ok)}
-.cm input.bad{color:var(--bad);border-color:var(--bad)}
-.cm .rule{border-top:3px solid var(--fg);margin-top:4px}
-.sf-grid{display:grid;gap:4px;justify-content:center;margin:10px auto}
-.sf-cell{width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;padding:0;min-height:0}
-.sf-cell.src{background:#ffd84d;color:#2a1f00;font-weight:700}
-.sf-cell.lit{background:#fff3b0;color:#2a1f00}
-.sf-cell.wall{background:var(--line);cursor:default}
-.sf-cell.end{background:#8ef0a6;color:#0d2b16;font-weight:700}
-.sf-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.hx-wrap{display:flex;justify-content:center;margin:8px 0}
-.hx-wrap svg{width:100%;max-width:340px;height:auto}
-.hx-cell{fill:var(--bg);stroke:var(--line);stroke-width:2;cursor:pointer}
-.hx-cell.on{fill:var(--accent)}
-.hx-cell.wrong{fill:var(--bad)}
-.hx-label{fill:var(--fg);font-family:"Space Grotesk",Inter,sans-serif;font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.rs-q{font-size:1.05rem;text-wrap:pretty;margin:0 0 12px}
-.rs-opts{display:flex;flex-direction:column;gap:8px}
-.rs-opts button{text-align:left}
-.rs-opts button.right{border-color:var(--ok);color:var(--ok)}
-.rs-opts button.wrong{border-color:var(--bad);color:var(--bad)}
-</style>
-<section id="reglas" class="game" hidden>
-  <details class="howto">
-    <summary>Cómo se juega</summary>
-    <ol>
-      <li>Los bloques amarillos son palabras: BABA, ROCA, MURO, BANDERA, ES, TÚ, EMPUJA, PARA, GANA y MUERE. Los objetos de color son lo que controlas.</li>
-      <li>Si alineas tres palabras en línea (sujeto, ES y propiedad), se crea una regla. Por ejemplo, BABA ES TÚ te da el control de Baba.</li>
-      <li>Las reglas se leen de izquierda a derecha o de arriba abajo. Puedes empujar las palabras para cambiar las reglas.</li>
-      <li>Usa las flechas o W A S D para moverte, Z para deshacer y R para reiniciar. En el móvil, usa las flechas de la pantalla.</li>
-      <li>Llega a la meta para superar el nivel. Si no queda ningún TÚ, deshaz el último movimiento.</li>
-    </ol>
-  </details>
-  <p class="rules">Empuja las palabras para formar reglas y cambiar lo que puedes hacer.</p>
-  <div class="bar"><span id="rg-level"></span><span id="rg-steps"></span></div>
-  <div class="card">
-    <div class="rg-hint" id="rg-hint"></div>
-    <div class="rg-rules" id="rg-rules"></div>
-    <div class="rg-board" id="rg-board"></div>
-    <p class="rg-msg" id="rg-msg" aria-live="polite"></p>
-    <div class="rg-pad">
-      <span class="rg-empty"></span><button type="button" data-rg-dir="up" aria-label="Arriba">↑</button><span class="rg-empty"></span>
-      <button type="button" data-rg-dir="left" aria-label="Izquierda">←</button>
-      <button type="button" data-rg-dir="down" aria-label="Abajo">↓</button>
-      <button type="button" data-rg-dir="right" aria-label="Derecha">→</button>
-    </div>
-    <div class="rg-controls">
-      <button type="button" id="rg-undo">Deshacer</button>
-      <button type="button" id="rg-reset">Reiniciar</button>
-      <button type="button" id="rg-next" hidden class="primary">Siguiente nivel</button>
-    </div>
-  </div>
-</section>
 
 
 <section id="rayos" class="game" hidden>
@@ -337,46 +260,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     <div class="row"><button id="rz-next" hidden>Siguiente</button></div>
   </div>
   <div id="rz-end" class="card end" hidden></div>
-</section>
-<style>
-#klotski .kl-board{position:relative;width:100%;max-width:320px;aspect-ratio:4/5;margin:0 auto;background:var(--bg);border:4px solid var(--line);border-radius:10px;box-sizing:border-box;touch-action:none}
-#klotski .kl-p{position:absolute;box-sizing:border-box;padding:0;min-height:0;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;transition:left .12s,top .12s}
-#klotski .kl-p.big{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.4rem}
-#klotski .kl-p.sel{outline:3px solid #ffd60a;outline-offset:1px}
-#klotski .kl-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto 0}
-#klotski .kl-pad span{visibility:hidden}
-</style>
-<section id="klotski" class="game" hidden>
-  <details class="howto">
-    <summary>Cómo se juega</summary>
-    <ol>
-      <li>El bloque grande (★) tiene que llegar a la salida, que es el hueco central de la base.</li>
-      <li>Pulsa una pieza para seleccionarla y muévela con las flechas de la pantalla o del teclado.</li>
-      <li>Cada pieza se mueve una casilla cada vez, en horizontal o vertical. No puede atravesar otra pieza ni salirse del tablero.</li>
-      <li>Usa Deshacer para volver atrás y Reiniciar para volver a la posición inicial.</li>
-      <li>Cuando el bloque grande llegue a la salida, habrás ganado. Cuenta cuántos movimientos necesitas.</li>
-    </ol>
-    <p>Consejo: despeja primero el centro de la base, abriendo un hueco por el que pueda bajar el bloque grande.</p>
-  </details>
-  <p class="rules">Hay 4 niveles, de fácil a muy difícil. Llega a la salida con el menor número de movimientos posible.</p>
-  <div class="bar"><span id="kl-moves">Movimientos: 0</span><span id="kl-time">0:00</span></div>
-  <div class="card">
-    <div class="row" id="kl-levels" style="justify-content:center;margin:0 0 12px"></div>
-    <div class="kl-board" id="kl-board" role="application" aria-label="Tablero Klotski"></div>
-    <div class="kl-pad">
-      <span></span><button type="button" data-kd="0,-1" aria-label="Arriba">↑</button><span></span>
-      <button type="button" data-kd="-1,0" aria-label="Izquierda">←</button>
-      <button type="button" data-kd="0,1" aria-label="Abajo">↓</button>
-      <button type="button" data-kd="1,0" aria-label="Derecha">→</button>
-    </div>
-    <p id="kl-msg" class="msg" aria-live="polite"></p>
-    <div class="row" style="justify-content:center">
-      <button id="kl-undo">Deshacer</button>
-      <button id="kl-reset">Reiniciar</button>
-      <button id="kl-new" class="primary">Siguiente nivel</button>
-    </div>
-  </div>
-  <div id="kl-end" class="card end" hidden></div>
 </section>
 <section id="anillos" class="game" hidden>
   <details class="howto">
@@ -1122,158 +1005,6 @@ lpNew();
 
 <script>
 (() => {
-const W={b:'BABA',r:'ROCA',m:'MURO',g:'BANDERA',e:'ES',y:'TÚ',p:'EMPUJA',s:'PARA',w:'GANA',d:'MUERE'};
-const PROPS={'TÚ':'YOU','EMPUJA':'PUSH','PARA':'STOP','GANA':'WIN','MUERE':'DEFEAT'};
-const NOUNS=['BABA','ROCA','MURO','BANDERA'];
-const OBJ={B:'BABA',R:'ROCA',M:'MURO',G:'BANDERA'};
-const CLS={BABA:'rg-c-baba',ROCA:'rg-c-roca',MURO:'rg-c-muro',BANDERA:'rg-c-bandera'};
-const LEVELS=[
-  {name:'Primera regla',
-   hint:'BABA ES TÚ ya está escrito, así que Baba es tuya. BANDERA ES GANA también está formada: llega a la bandera.',
-   map:['........','........','bey....G','........','..B.....','gew.....']},
-  {name:'Empuja una palabra',
-   hint:'Falta GANA en la regla BANDERA ES GANA. Empuja la palabra GANA hacia la izquierda hasta completarla, y después vuelve a la bandera.',
-   map:['........','........','bey.....','........','B.......','........','ge....wG']}
-];
-let COLS=8,ROWS=6,lvl=0,ents=[],rules=[],tmap={},hist=[],won=false,dead=false,steps=0;
-const sec=document.getElementById('reglas');
-const board=document.getElementById('rg-board');
-
-function parse(map){
-  const out=[];
-  map.forEach((row,y)=>[...row].forEach((c,x)=>{
-    if(W[c]) out.push({kind:'txt',name:W[c],x,y});
-    else if(OBJ[c]) out.push({kind:'obj',name:OBJ[c],x,y});
-  }));
-  return out;
-}
-function refresh(){
-  const words=ents.filter(e=>e.kind==='txt');
-  const wordAt=(x,y)=>words.find(e=>e.x===x&&e.y===y);
-  rules=[]; tmap={};
-  for(const t of words){
-    if(!NOUNS.includes(t.name)) continue;
-    for(const [dx,dy] of [[1,0],[0,1]]){
-      const a=wordAt(t.x+dx,t.y+dy), b=wordAt(t.x+2*dx,t.y+2*dy);
-      if(a&&a.name==='ES'&&b){
-        if(PROPS[b.name]) rules.push({subj:t.name,prop:PROPS[b.name]});
-        else if(NOUNS.includes(b.name)) tmap[t.name]=b.name;
-      }
-    }
-  }
-}
-const eff=e=>e.kind==='obj'?(tmap[e.name]||e.name):e.name;
-const has=(e,p)=>e.kind==='obj'&&rules.some(r=>r.subj===eff(e)&&r.prop===p);
-const isPush=e=>e.kind==='txt'||has(e,'PUSH');
-function canMove(e,dx,dy){
-  const nx=e.x+dx, ny=e.y+dy;
-  if(nx<0||ny<0||nx>=COLS||ny>=ROWS) return false;
-  for(const o of ents){
-    if(o===e||o.x!==nx||o.y!==ny) continue;
-    if(has(o,'STOP')) return false;
-    if(isPush(o)&&!canMove(o,dx,dy)) return false;
-  }
-  return true;
-}
-function doMove(e,dx,dy){
-  const nx=e.x+dx, ny=e.y+dy;
-  for(const o of [...ents]){
-    if(o!==e&&o.x===nx&&o.y===ny&&isPush(o)) doMove(o,dx,dy);
-  }
-  e.x=nx; e.y=ny;
-}
-function step(dx,dy){
-  if(won||dead) return;
-  const you=ents.filter(e=>has(e,'YOU'));
-  if(!you.length||!you.every(e=>canMove(e,dx,dy))) return;
-  hist.push(JSON.stringify(ents));
-  steps++;
-  you.forEach(e=>doMove(e,dx,dy));
-  refresh();
-  const kill=[];
-  for(const e of ents.filter(e=>has(e,'YOU'))){
-    for(const o of ents){
-      if(o===e||o.x!==e.x||o.y!==e.y) continue;
-      if(has(o,'WIN')) won=true;
-      if(has(o,'DEFEAT')) kill.push(e);
-    }
-  }
-  ents=ents.filter(e=>!kill.includes(e));
-  refresh();
-  if(!ents.some(e=>has(e,'YOU'))) dead=true;
-  render();
-}
-function undo(){
-  if(!hist.length) return;
-  ents=JSON.parse(hist.pop());
-  won=false; dead=false; steps=Math.max(0,steps-1);
-  refresh(); render();
-}
-function load(i){
-  lvl=i;
-  const map=LEVELS[i].map;
-  ROWS=map.length; COLS=map[0].length;
-  ents=parse(map); hist=[]; won=false; dead=false; steps=0;
-  refresh(); render();
-}
-const propWord=p=>Object.keys(PROPS).find(k=>PROPS[k]===p);
-function render(){
-  const avail=Math.max(200,board.parentElement.clientWidth-34);
-  const cell=Math.min(48,Math.floor(avail/COLS));
-  board.style.width=COLS*cell+'px';
-  board.style.height=ROWS*cell+'px';
-  board.style.backgroundSize=`${cell}px ${cell}px`;
-  board.innerHTML='';
-  for(const e of ents){
-    const d=document.createElement('div');
-    const name=eff(e);
-    d.className='rg-ent '+(e.kind==='txt'?'rg-txt':'rg-obj '+CLS[name]);
-    d.style.left=(e.x*cell+3)+'px';
-    d.style.top=(e.y*cell+3)+'px';
-    d.style.width=d.style.height=(cell-6)+'px';
-    d.style.fontSize=Math.max(8,Math.min(11,cell*0.19))+'px';
-    d.textContent=name;
-    board.appendChild(d);
-  }
-  const chips=document.getElementById('rg-rules');
-  chips.innerHTML='';
-  const list=rules.map(r=>`${r.subj} ES ${propWord(r.prop)}`).concat(Object.entries(tmap).map(([a,b])=>`${a} ES ${b}`));
-  for(const t of list){
-    const c=document.createElement('span');
-    c.className='rg-chip'; c.textContent=t; chips.appendChild(c);
-  }
-  document.getElementById('rg-level').textContent=`Nivel ${lvl+1} de ${LEVELS.length}: ${LEVELS[lvl].name}`;
-  document.getElementById('rg-steps').textContent=`Pasos: ${steps}`;
-  document.getElementById('rg-hint').textContent=LEVELS[lvl].hint;
-  const msg=document.getElementById('rg-msg');
-  msg.className='rg-msg';
-  if(won){ msg.classList.add('rg-win'); msg.textContent='¡Nivel superado!'; }
-  else if(dead){ msg.classList.add('rg-lose'); msg.textContent='Ya no queda ningún TÚ. Deshaz el último movimiento.'; }
-  else msg.textContent='';
-  document.getElementById('rg-next').hidden=!(won&&lvl+1<LEVELS.length);
-}
-const DIRS={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
-document.addEventListener('keydown',ev=>{
-  if(sec.hidden) return;
-  const k=ev.key.toLowerCase();
-  if(DIRS[k]){ev.preventDefault(); step(...DIRS[k]);}
-  else if(k==='z') undo();
-  else if(k==='r') load(lvl);
-});
-sec.querySelectorAll('[data-rg-dir]').forEach(btn=>{
-  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.rgDir];
-  btn.addEventListener('click',()=>step(...d));
-});
-document.getElementById('rg-undo').addEventListener('click',undo);
-document.getElementById('rg-reset').addEventListener('click',()=>load(lvl));
-document.getElementById('rg-next').addEventListener('click',()=>load(lvl+1));
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ if(!sec.hidden) render(); }));
-window.addEventListener('resize',()=>{ if(!sec.hidden) render(); });
-load(0);
-})();
-</script>
-<script>
-(() => {
 const $ = s => document.querySelector(s);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => a.sort(() => Math.random() - 0.5);
@@ -1564,134 +1295,6 @@ RZ.start();
 </script>
 <script>
 (() => {
-const $ = s => document.querySelector(s);
-const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const COLS = 4, ROWS = 5, EXIT = { x: 1, y: 3 };
-const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-// Niveles de menor a mayor dificultad. "best" es el mínimo de movimientos (una casilla cada vez), calculado por búsqueda exhaustiva.
-const LEVELS = [{"name": "F\u00e1cil", "best": 6, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 1}, {"w": 2, "h": 2, "x": 1, "y": 2, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 0}, {"w": 1, "h": 2, "x": 0, "y": 3}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 1, "y": 0}, {"w": 1, "h": 1, "x": 1, "y": 4}, {"w": 1, "h": 1, "x": 2, "y": 4}]}, {"name": "Medio", "best": 10, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 1}, {"w": 2, "h": 2, "x": 1, "y": 1, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 1}, {"w": 1, "h": 2, "x": 0, "y": 3}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 0, "y": 0}, {"w": 1, "h": 1, "x": 2, "y": 4}, {"w": 1, "h": 1, "x": 2, "y": 3}]}, {"name": "Dif\u00edcil", "best": 21, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 2}, {"w": 2, "h": 2, "x": 0, "y": 0, "big": 1}, {"w": 1, "h": 2, "x": 2, "y": 1}, {"w": 1, "h": 2, "x": 1, "y": 2}, {"w": 1, "h": 2, "x": 3, "y": 3}, {"w": 2, "h": 1, "x": 2, "y": 0}, {"w": 1, "h": 1, "x": 2, "y": 4}, {"w": 1, "h": 1, "x": 0, "y": 4}]}, {"name": "Muy dif\u00edcil", "best": 116, "pieces": [{"w": 1, "h": 2, "x": 0, "y": 0}, {"w": 2, "h": 2, "x": 1, "y": 0, "big": 1}, {"w": 1, "h": 2, "x": 3, "y": 0}, {"w": 1, "h": 2, "x": 0, "y": 2}, {"w": 2, "h": 1, "x": 1, "y": 2}, {"w": 1, "h": 2, "x": 3, "y": 2}, {"w": 1, "h": 1, "x": 1, "y": 3}, {"w": 1, "h": 1, "x": 2, "y": 3}, {"w": 1, "h": 1, "x": 0, "y": 4}, {"w": 1, "h": 1, "x": 3, "y": 4}]}];
-
-const KL = { lv: 0, p: [], start: [], hist: [], sel: 1, moves: 0, t0: null, done: false };
-const copy = a => a.map(p => ({ ...p }));
-const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const won = list => list.some(p => p.big && p.x === EXIT.x && p.y === EXIT.y);
-
-function canMove(list, i, dx, dy) {
-  const p = list[i], n = { x: p.x + dx, y: p.y + dy, w: p.w, h: p.h };
-  if (n.x < 0 || n.y < 0 || n.x + n.w > COLS || n.y + n.h > ROWS) return false;
-  return list.every((q, j) => j === i || !overlap(n, q));
-}
-
-function move(dx, dy) {
-  if (KL.done) return;
-  const i = KL.sel;
-  if (!canMove(KL.p, i, dx, dy)) {
-    $('#kl-msg').textContent = 'Esa pieza no puede moverse en esa dirección.';
-    $('#kl-msg').className = 'msg bad';
-    return;
-  }
-  if (!KL.t0) KL.t0 = Date.now();
-  KL.hist.push(copy(KL.p));
-  KL.p[i].x += dx; KL.p[i].y += dy;
-  KL.moves++;
-  $('#kl-msg').textContent = '';
-  $('#kl-msg').className = 'msg';
-  render();
-  if (won(KL.p)) finish();
-}
-
-function renderLevels() {
-  const box = $('#kl-levels');
-  box.innerHTML = '';
-  LEVELS.forEach((L, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = `${i + 1}. ${L.name}`;
-    b.setAttribute('aria-pressed', i === KL.lv);
-    b.onclick = () => setup(i);
-    box.appendChild(b);
-  });
-}
-
-function render() {
-  const board = $('#kl-board');
-  board.innerHTML = '';
-  KL.p.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'kl-p' + (p.big ? ' big' : '') + (KL.sel === i ? ' sel' : '');
-    b.style.left = `calc(${p.x * 25}% + 3px)`;
-    b.style.top = `calc(${p.y * 20}% + 3px)`;
-    b.style.width = `calc(${p.w * 25}% - 6px)`;
-    b.style.height = `calc(${p.h * 20}% - 6px)`;
-    b.textContent = p.big ? '★' : '';
-    b.setAttribute('aria-label', p.big ? 'Bloque grande' : `Pieza ${i}`);
-    b.onclick = () => { KL.sel = i; render(); };
-    board.appendChild(b);
-  });
-  $('#kl-moves').textContent = `Movimientos: ${KL.moves} (récord: ${LEVELS[KL.lv].best})`;
-  $('#kl-undo').disabled = KL.hist.length === 0 || KL.done;
-  $('#kl-new').hidden = !KL.done;
-}
-
-function setup(i) {
-  KL.lv = i;
-  KL.p = copy(LEVELS[i].pieces); KL.start = copy(LEVELS[i].pieces);
-  KL.hist = []; KL.moves = 0; KL.t0 = null; KL.done = false; KL.sel = 1;
-  $('#kl-end').hidden = true;
-  $('#kl-time').textContent = '0:00';
-  $('#kl-msg').textContent = '';
-  $('#kl-msg').className = 'msg';
-  renderLevels();
-  render();
-}
-
-function finish() {
-  KL.done = true;
-  const total = Math.round((Date.now() - KL.t0) / 1000);
-  const best = LEVELS[KL.lv].best;
-  const last = KL.lv + 1 >= LEVELS.length;
-  $('#kl-msg').textContent = `¡Lo has conseguido en ${KL.moves} movimientos!`;
-  $('#kl-msg').className = 'msg ok';
-  $('#kl-time').textContent = fmt(total);
-  $('#kl-new').textContent = last ? 'Jugar el nivel 1' : 'Siguiente nivel';
-  const el = $('#kl-end');
-  el.hidden = false;
-  el.innerHTML =
-    `<h2>Resultado</h2>` +
-    `<p class="sum">Nivel ${KL.lv + 1} (${LEVELS[KL.lv].name}): ${KL.moves} movimientos en ${fmt(total)}.</p>` +
-    `<p class="muted">Mínimo posible: ${best} movimientos${KL.moves === best ? ', lo has igualado' : ''}.</p>`;
-  render();
-}
-
-$('#kl-undo').onclick = () => {
-  if (!KL.hist.length || KL.done) return;
-  KL.p = KL.hist.pop();
-  KL.moves = Math.max(0, KL.moves - 1);
-  render();
-};
-$('#kl-reset').onclick = () => setup(KL.lv);
-$('#kl-new').onclick = () => setup((KL.lv + 1) % LEVELS.length);
-document.querySelectorAll('#klotski [data-kd]').forEach(b => b.addEventListener('click', () => {
-  const [dx, dy] = b.dataset.kd.split(',').map(Number);
-  move(dx, dy);
-}));
-const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-document.addEventListener('keydown', e => {
-  if ($('#klotski').hidden || !KEYS[e.key]) return;
-  e.preventDefault();
-  move(...KEYS[e.key]);
-});
-setInterval(() => {
-  if (KL.t0 && !KL.done) $('#kl-time').textContent = fmt(Math.round((Date.now() - KL.t0) / 1000));
-}, 1000);
-
-setup(0);
-})();
-</script>
-<script>
-(() => {
 const COLORES = ['#e5484d', '#3b82f6', '#22c55e', '#eab308'];
 const NOMBRES = ['rojo', 'azul', 'verde', 'amarillo'];
 const BARRAS = 5, POR_COLOR = 8, CAPACIDAD = 8;
@@ -1889,6 +1492,361 @@ nueva();
   $('#c4-mode-cpu').addEventListener('click', () => setMode(true));
   $('#c4-reset').addEventListener('click', () => newGame(true));
   newGame(false);
+})();
+</script>
+
+<style>
+#zbloques .zb-board{display:grid;gap:4px;justify-content:center;margin:10px auto}
+#zbloques .zb-c{width:56px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0;min-height:0;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#zbloques .zb-w{background:var(--line);cursor:default}
+#zbloques .zb-g{background:#8ef0a6;color:#0d2b16;font-weight:700;cursor:default}
+#zbloques .zb-b{background:var(--accent);border-color:var(--accent)}
+#zbloques .zb-s{outline:3px solid #ffd60a;outline-offset:1px}
+#zbloques .zb-dirs{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#zbloques .zb-dirs button{min-width:52px}
+#puentes #pt-svg{display:block;width:100%;max-width:520px;margin:0 auto;touch-action:manipulation;cursor:pointer}
+</style>
+
+<section id="puentes" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Une el suelo (puntos negros de abajo) con la bandera verde usando barras.</li>
+      <li>Pulsa un punto para seleccionarlo, y luego otro para unirlos con una barra. Pulsa un hueco vacío para crear un punto nuevo.</li>
+      <li>Ninguna barra puede ser más larga que el máximo indicado. Hay un límite de puntos y de barras.</li>
+      <li>Cuando haya un camino de la bandera al suelo, el nivel queda superado.</li>
+    </ol>
+  </details>
+  <p class="rules">Construye un puente que conecte la bandera con el suelo. Hay 3 niveles.</p>
+  <div class="bar"><span id="pt-lv"></span><span id="pt-info"></span></div>
+  <div class="card">
+    <svg id="pt-svg" viewBox="0 0 320 200" role="application" aria-label="Tablero de puentes"></svg>
+    <p id="pt-msg" class="msg" aria-live="polite"></p>
+    <div class="sf-tools">
+      <button id="pt-undo">Deshacer barra</button>
+      <button id="pt-reset">Reiniciar nivel</button>
+      <button id="pt-next" class="primary" hidden>Siguiente</button>
+    </div>
+  </div>
+</section>
+
+<section id="zbloques" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>El bloque azul es el que mueves. Los muros grises lo detienen.</li>
+      <li>Toca el bloque azul para seleccionarlo y elige una dirección. Se desliza hasta chocar con un muro o con el borde.</li>
+      <li>Lleva el bloque hasta la casilla verde con el menor número de movimientos.</li>
+      <li>Usa Deshacer para volver atrás y Reiniciar para empezar de nuevo.</li>
+    </ol>
+  </details>
+  <p class="rules">Desliza el bloque hasta la meta. Hay 3 niveles.</p>
+  <div class="bar"><span id="zb-lv"></span><span id="zb-moves"></span></div>
+  <div class="card">
+    <div id="zb-board" class="zb-board" role="application" aria-label="Tablero de bloques"></div>
+    <div class="zb-dirs" id="zb-dirs">
+      <button type="button" data-d="0,-1" aria-label="Arriba">↑</button>
+      <button type="button" data-d="-1,0" aria-label="Izquierda">←</button>
+      <button type="button" data-d="0,1" aria-label="Abajo">↓</button>
+      <button type="button" data-d="1,0" aria-label="Derecha">→</button>
+    </div>
+    <p id="zb-msg" class="msg" aria-live="polite"></p>
+    <div class="sf-tools">
+      <button id="zb-undo">Deshacer</button>
+      <button id="zb-reset">Reiniciar nivel</button>
+      <button id="zb-next" class="primary" hidden>Siguiente nivel</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const COLS = 8, ROWS = 5, C = 40;
+const LV = [
+  { name: 'Un tramo', anchors: [[0, 4]], goal: [5, 4], len: 2.5, nodes: 4, bars: 8 },
+  { name: 'Subida', anchors: [[0, 4]], goal: [7, 1], len: 2.5, nodes: 5, bars: 10 },
+  { name: 'Dos suelos', anchors: [[0, 4], [7, 4]], goal: [3, 0], len: 2.2, nodes: 6, bars: 12 }
+];
+let li = 0, nodes = [], bars = [], sel = -1, done = false;
+const cx = x => x * C + 20, cy = y => y * C + 20;
+const msg = (t, c) => { const m = $('#pt-msg'); m.textContent = t; m.className = 'msg ' + (c || ''); };
+const free = () => nodes.filter(n => !n.f).length;
+
+function setup(i) {
+  li = i; const L = LV[i];
+  nodes = L.anchors.map(([x, y]) => ({ x, y, f: true }));
+  nodes.push({ x: L.goal[0], y: L.goal[1], f: true, g: true });
+  bars = []; sel = -1; done = false;
+  $('#pt-next').hidden = true; msg(''); draw();
+}
+function tryBar(a, b) {
+  const L = LV[li];
+  if (a === b) return;
+  if (bars.some(([p, q]) => (p === a && q === b) || (p === b && q === a))) return msg('Esa barra ya existe.', 'bad');
+  if (bars.length >= L.bars) return msg('No quedan barras.', 'bad');
+  const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y);
+  if (d > L.len + 1e-9) return msg('Esa barra es demasiado larga.', 'bad');
+  bars.push([a, b]); msg('');
+}
+function connected() {
+  const g = nodes.length - 1, seen = new Set([g]), st = [g];
+  while (st.length) {
+    const u = st.pop();
+    for (const [a, b] of bars) {
+      const v = a === u ? b : b === u ? a : -1;
+      if (v >= 0 && !seen.has(v)) { seen.add(v); st.push(v); }
+    }
+  }
+  return nodes.some((n, i) => n.f && !n.g && seen.has(i));
+}
+function pick(c, r) {
+  if (done) return;
+  const L = LV[li];
+  let i = nodes.findIndex(n => n.x === c && n.y === r);
+  if (i < 0) {
+    if (free() >= L.nodes) return msg('No quedan puntos.', 'bad');
+    nodes.push({ x: c, y: r, f: false }); i = nodes.length - 1;
+    if (sel >= 0) tryBar(sel, i);
+    sel = i;
+  } else if (sel < 0) sel = i;
+  else if (sel === i) sel = -1;
+  else { tryBar(sel, i); sel = i; }
+  if (connected()) {
+    done = true; sel = -1;
+    const last = li + 1 >= LV.length;
+    msg(last ? '¡Has completado todos los niveles!' : '¡Puente completado!', 'ok');
+    $('#pt-next').hidden = false;
+    $('#pt-next').textContent = last ? 'Jugar el nivel 1' : 'Siguiente';
+  }
+  draw();
+}
+function draw() {
+  const L = LV[li];
+  $('#pt-lv').textContent = `Nivel ${li + 1} de ${LV.length}: ${L.name}`;
+  $('#pt-info').textContent = `Barras: ${bars.length}/${L.bars} · Puntos: ${free()}/${L.nodes}`;
+  let s = '';
+  for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++)
+    s += `<circle cx="${cx(x)}" cy="${cy(y)}" r="1.5" fill="var(--line)"/>`;
+  s += `<rect x="0" y="${cy(4) + 12}" width="320" height="8" fill="var(--line)"/>`;
+  bars.forEach(([a, b]) => {
+    s += `<line x1="${cx(nodes[a].x)}" y1="${cy(nodes[a].y)}" x2="${cx(nodes[b].x)}" y2="${cy(nodes[b].y)}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+  });
+  nodes.forEach((n, i) => {
+    const fill = n.g ? 'var(--ok)' : n.f ? 'var(--fg)' : 'var(--card)';
+    const stroke = i === sel ? '#ffd60a' : 'var(--fg)';
+    s += `<circle cx="${cx(n.x)}" cy="${cy(n.y)}" r="${n.g ? 11 : 9}" fill="${fill}" stroke="${stroke}" stroke-width="${i === sel ? 4 : 2}"/>`;
+  });
+  $('#pt-svg').innerHTML = s;
+}
+$('#pt-svg').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width * 320, fy = (e.clientY - r.top) / r.height * 200;
+  const c = Math.round((fx - 20) / C), rr = Math.round((fy - 20) / C);
+  if (c < 0 || c >= COLS || rr < 0 || rr >= ROWS) return;
+  pick(c, rr);
+});
+$('#pt-undo').onclick = () => { if (done || !bars.length) return; bars.pop(); msg(''); draw(); };
+$('#pt-reset').onclick = () => setup(li);
+$('#pt-next').onclick = () => setup((li + 1) % LV.length);
+setup(0);
+})();
+</script>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const LV = [
+  { n: 5, walls: [], blk: [0, 0], goal: [4, 0] },
+  { n: 5, walls: [[2, 0]], blk: [0, 0], goal: [4, 4] },
+  { n: 5, walls: [[1, 0], [3, 3]], blk: [1, 2], goal: [4, 1] }
+];
+let li = 0, pos = [0, 0], hist = [], moves = 0, sel = false, won = false;
+const wall = (x, y) => LV[li].walls.some(([a, b]) => a === x && b === y);
+const msg = (t, c) => { const m = $('#zb-msg'); m.textContent = t; m.className = 'msg ' + (c || ''); };
+
+function setup(i) {
+  li = i; pos = LV[i].blk.slice(); hist = []; moves = 0; sel = false; won = false;
+  msg(''); draw();
+}
+function slide(dx, dy) {
+  if (won) return;
+  if (!sel) return msg('Primero toca el bloque azul.', 'bad');
+  const n = LV[li].n;
+  let x = pos[0], y = pos[1];
+  while (true) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= n || ny >= n || wall(nx, ny)) break;
+    x = nx; y = ny;
+  }
+  if (x === pos[0] && y === pos[1]) return msg('Ese bloque no se mueve en esa dirección.', 'bad');
+  hist.push(pos.slice()); pos = [x, y]; moves++; sel = false;
+  const g = LV[li].goal;
+  if (x === g[0] && y === g[1]) { won = true; msg(`¡Lo has conseguido en ${moves} movimientos!`, 'ok'); }
+  else msg('');
+  draw();
+}
+function undo() {
+  if (!hist.length || won) return;
+  pos = hist.pop(); moves--; sel = false; msg(''); draw();
+}
+function draw() {
+  const L = LV[li], n = L.n;
+  $('#zb-lv').textContent = `Nivel ${li + 1} de ${LV.length}`;
+  $('#zb-moves').textContent = `Movimientos: ${moves}`;
+  const g = $('#zb-board');
+  g.style.gridTemplateColumns = `repeat(${n}, 56px)`;
+  g.innerHTML = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zb-c';
+    if (wall(x, y)) { b.classList.add('zb-w'); b.disabled = true; }
+    else if (x === L.goal[0] && y === L.goal[1]) { b.classList.add('zb-g'); b.textContent = '★'; b.disabled = true; }
+    if (x === pos[0] && y === pos[1]) {
+      b.classList.add('zb-b'); if (sel) b.classList.add('zb-s');
+      b.setAttribute('aria-label', 'Bloque azul');
+      b.disabled = false;
+      b.onclick = () => { if (won) return; sel = !sel; msg(sel ? 'Elige una dirección.' : ''); draw(); };
+    }
+    g.appendChild(b);
+  }
+  $('#zb-dirs').querySelectorAll('button').forEach(d => d.disabled = !sel || won);
+  $('#zb-undo').disabled = !hist.length || won;
+  $('#zb-next').hidden = !won;
+  $('#zb-next').textContent = li + 1 < LV.length ? 'Siguiente nivel' : 'Jugar el nivel 1';
+}
+$('#zb-dirs').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const [dx, dy] = b.dataset.d.split(',').map(Number); slide(dx, dy);
+});
+$('#zb-undo').onclick = undo;
+$('#zb-reset').onclick = () => setup(li);
+$('#zb-next').onclick = () => setup((li + 1) % LV.length);
+setup(0);
+})();
+</script>
+<style>
+#zhed .zh-board{display:grid;gap:4px;justify-content:center;margin:10px auto}
+#zhed .zh-c{width:52px;height:52px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0;min-height:0;font-size:1.2rem;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#zhed .zh-w{background:var(--line);cursor:default}
+#zhed .zh-f{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
+#zhed .zh-g{background:#8ef0a6;color:#0d2b16;cursor:default}
+#zhed .zh-n{background:#ffd84d;color:#2a1f00}
+#zhed .zh-s{outline:3px solid #ffd60a;outline-offset:1px}
+#zhed .zh-dirs{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#zhed .zh-dirs button{min-width:52px}
+</style>
+<section id="zhed" class="game" hidden>
+  <details class="howto">
+    <summary>Cómo se juega</summary>
+    <ol>
+      <li>Toca un bloque numerado (amarillo) y elige una dirección: arriba, abajo, izquierda o derecha.</li>
+      <li>El bloque se extiende ocupando tantas casillas libres como indica su número. Las casillas ya ocupadas se saltan sin contar.</li>
+      <li>Cada bloque numerado solo se puede usar una vez. Los muros grises detienen la extensión.</li>
+      <li>Consigue que una extensión llegue a la casilla verde (meta) para superar el nivel.</li>
+    </ol>
+    <p>Aviso: esta versión está basada en descripciones de terceros, no en las reglas oficiales. Puede no coincidir exactamente con el juego original.</p>
+  </details>
+  <p class="rules">Extiende los bloques numerados para llegar a la meta. Hay 3 niveles.</p>
+  <div class="bar"><span id="zh-lv"></span><span id="zh-moves"></span></div>
+  <div class="card">
+    <div id="zh-board" class="zh-board" role="application" aria-label="Tablero Zhed"></div>
+    <div class="zh-dirs" id="zh-dirs">
+      <button type="button" data-d="0" aria-label="Arriba">↑</button>
+      <button type="button" data-d="2" aria-label="Izquierda">←</button>
+      <button type="button" data-d="3" aria-label="Abajo">↓</button>
+      <button type="button" data-d="1" aria-label="Derecha">→</button>
+    </div>
+    <p id="zh-msg" class="msg" aria-live="polite"></p>
+    <div class="sf-tools">
+      <button id="zh-undo">Deshacer</button>
+      <button id="zh-reset">Reiniciar nivel</button>
+      <button id="zh-next" class="primary" hidden>Siguiente</button>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const DIRS = [[-1,0],[0,1],[0,-1],[1,0]];
+const LV = [
+  [".3..G",".....",".....",".....","....."],
+  ["..32.","..#..","..1..","#..G.","....."],
+  ["..G#.","#....",".2...","....3","..2.."]
+];
+let li = 0, L, nodes, used, filled, hist, sel = -1, won = false, moves = 0;
+const key = (r,c) => r+','+c;
+const msg = (t,c) => { const m=$('#zh-msg'); m.textContent=t; m.className='msg '+(c||''); };
+
+function parse(rows){
+  const H=rows.length, W=rows[0].length, blocks=[], walls=new Set(); let goal=null;
+  rows.forEach((row,r)=>[...row].forEach((ch,c)=>{
+    if(/[1-9]/.test(ch)) blocks.push({r,c,n:+ch,id:blocks.length});
+    else if(ch==='#') walls.add(key(r,c));
+    else if(ch==='G') goal=[r,c];
+  }));
+  return {H,W,blocks,walls,goal,blockAt:new Set(blocks.map(b=>key(b.r,b.c)))};
+}
+function setup(i){
+  li=i; L=parse(LV[i]); used=new Set(); filled=new Set(); hist=[]; sel=-1; won=false; moves=0;
+  msg(''); draw();
+}
+function extend(b, d){
+  const [dr,dc]=DIRS[d]; let r=b.r, c=b.c, need=b.n; const add=[];
+  while(need>0){
+    r+=dr; c+=dc;
+    if(r<0||c<0||r>=L.H||c>=L.W) return null;
+    const k=key(r,c);
+    if(L.walls.has(k)) return null;
+    if(filled.has(k)||L.blockAt.has(k)) continue;
+    add.push(k); need--;
+  }
+  return add;
+}
+function act(d){
+  if(won) return;
+  if(sel<0) return msg('Primero toca un bloque numerado.','bad');
+  const b=L.blocks[sel];
+  const add=extend(b,d);
+  if(!add) return msg('Esa extensión choca con un muro o sale del tablero.','bad');
+  hist.push({filled:new Set(filled), used:new Set(used)});
+  add.forEach(k=>filled.add(k)); used.add(b.id); moves++; sel=-1;
+  if(filled.has(key(L.goal[0],L.goal[1]))){ won=true; msg(`¡Lo has conseguido en ${moves} movimientos!`,'ok'); }
+  else msg('');
+  draw();
+}
+function undo(){
+  if(!hist.length||won) return;
+  const h=hist.pop(); filled=h.filled; used=h.used; moves--; sel=-1; msg(''); draw();
+}
+function draw(){
+  $('#zh-lv').textContent=`Nivel ${li+1} de ${LV.length}`;
+  $('#zh-moves').textContent=`Movimientos: ${moves}`;
+  const g=$('#zh-board'); g.style.gridTemplateColumns=`repeat(${L.W}, 52px)`; g.innerHTML='';
+  for(let r=0;r<L.H;r++) for(let c=0;c<L.W;c++){
+    const k=key(r,c), b=document.createElement('button'); b.type='button'; b.className='zh-c';
+    const bi=L.blocks.findIndex(x=>x.r===r&&x.c===c);
+    if(L.walls.has(k)){ b.classList.add('zh-w'); b.disabled=true; }
+    else if(L.goal[0]===r&&L.goal[1]===c){ b.classList.add(filled.has(k)?'zh-f':'zh-g'); b.textContent='★'; b.disabled=true; }
+    else if(bi>=0){
+      const bl=L.blocks[bi];
+      b.textContent=bl.n; b.classList.add(used.has(bl.id)?'zh-f':'zh-n');
+      if(used.has(bl.id)) b.disabled=true;
+      if(sel===bi) b.classList.add('zh-s');
+      b.onclick=()=>{ if(won) return; sel=(sel===bi?-1:bi); msg(sel>=0?'Elige una dirección.':''); draw(); };
+    }
+    else if(filled.has(k)){ b.classList.add('zh-f'); b.disabled=true; }
+    g.appendChild(b);
+  }
+  $('#zh-dirs').querySelectorAll('button').forEach(d=>d.disabled=sel<0||won);
+  $('#zh-undo').disabled=!hist.length||won;
+  $('#zh-next').hidden=!won;
+  $('#zh-next').textContent= li+1<LV.length ? 'Siguiente nivel' : 'Jugar el nivel 1';
+}
+$('#zh-dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>act(+b.dataset.d));
+$('#zh-undo').onclick=undo;
+$('#zh-reset').onclick=()=>setup(li);
+$('#zh-next').onclick=()=>setup((li+1)%LV.length);
+setup(0);
 })();
 </script>
 </body></html>
