@@ -1861,8 +1861,8 @@ nueva();
     }
     updateStatus();
   }
-  function play(c) {
-    if (over || (vsCpu && turn === 2)) return;
+  function play(c, byCpu = false) {
+    if (over || (vsCpu && turn === 2 && !byCpu)) return;
     const r = drop(grid, c, turn);
     if (r < 0) return;
     const w = winCells(grid, r, c, turn);
@@ -1871,7 +1871,7 @@ nueva();
     turn = turn === 1 ? 2 : 1;
     render();
     if (vsCpu && turn === 2 && !over) {
-      setTimeout(() => { if (!over && turn === 2) play(cpuMove(grid)); }, 350);
+      setTimeout(() => { if (!over && turn === 2) play(cpuMove(grid), true); }, 350);
     }
   }
   function newGame(keepScore) {
